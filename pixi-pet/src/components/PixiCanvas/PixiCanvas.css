@@ -1,0 +1,9 @@
+/* Pixi resizes its canvas to this element */
+.pixi-host {
+  position: absolute;
+  inset: 0;
+}
+
+.pixi-host canvas {
+  display: block;
+}
