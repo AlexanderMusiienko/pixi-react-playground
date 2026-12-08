@@ -1,18 +1,21 @@
 import "./Hud.css";
 
 type HudProps = {
-  rounds: number;
-  bunnies: number;
+  /** The main scene's score. Left out on tabs that have no score. */
+  score?: { rounds: number; bunnies: number };
 };
 
 /** HTML overlay drawn by React on top of the Pixi canvas */
-export function Hud({ rounds, bunnies }: HudProps) {
+export function Hud({ score }: HudProps) {
   return (
     <div className="hud">
       <h1>Pixi PET</h1>
-      <p>
-        Rounds: {rounds} · Bunnies: {bunnies}
-      </p>
+      {/* `&&` renders nothing when score is undefined */}
+      {score && (
+        <p>
+          Rounds: {score.rounds} · Bunnies: {score.bunnies}
+        </p>
+      )}
     </div>
   );
 }

@@ -16,16 +16,21 @@ src/
   main.tsx              Entry point: mounts React into index.html
   app/                  Root React component that wires everything together
   components/           React components, one folder each (.tsx + its .css)
+    ExampleTabs/        Tab bar on top that picks the game example
     Hud/                HTML overlay with the score
     PixiCanvas/         Hosts the Pixi game inside React
   game/                 Everything PixiJS. No React imports in here.
-    startGame.ts        Creates the Pixi Application and the scene
+    startGame.ts        Creates the Pixi Application and swaps scenes
+    examples.ts         Which scene each tab shows
+    layout.ts           Centre/fit helpers that follow the screen size
     config.ts           Numbers and colours that tune the game
     assets.ts           Files to preload, with their aliases
     scenes/             Full screens (main scene, later: menu, slot reels, ...)
     elements/           Reusable display objects (button, grid, cube, ...)
-  services/             Side effects behind a small API (sound, platform hooks)
+  services/             Side effects behind a small API (sound, platform
+                        hooks, PixiJS DevTools)
   shared/               Types used by both the React side and the game side
+    examples.ts         The list of tabs (id + label)
   styles/               Page-wide CSS
 ```
 
@@ -35,6 +40,10 @@ src/
   talks back through the callbacks in `shared/types.ts` (`GameEvents`).
 - **Imports use the `@/` alias** for `src/`, e.g. `@/game/config.ts`.
   It is set in both `tsconfig.json` and `vite.config.ts`.
+- **New example tab?** Add it to `shared/examples.ts`, write its scene in
+  `game/scenes/`, and map it in `game/examples.ts`. A scene is destroyed when
+  you leave its tab, so anything it hooks onto the ticker or the renderer
+  must be unhooked in `scene.once("destroyed", ...)` (see `game/layout.ts`).
 - **New screen?** Add a file in `game/scenes/`. **New reusable piece?**
   Add a `createSomething()` function in `game/elements/`.
 - **Magic numbers** go in `game/config.ts`, not in the middle of the code.
