@@ -1,0 +1,15 @@
+/* Tabs on top, the game fills the rest of the window */
+.app {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+/* The canvas and the HUD are absolutely positioned inside this box */
+.app__stage {
+  position: relative;
+  flex: 1;
+  /* Lets the box shrink below its content's size, so the canvas can follow
+     the window down when it gets smaller */
+  min-height: 0;
+}
