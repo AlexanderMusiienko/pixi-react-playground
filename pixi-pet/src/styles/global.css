@@ -1,10 +1,27 @@
 /* Page-wide styles. Component styles live next to their component. */
+
+/* The same font files the game loads (see game/assets.ts), for the HTML UI.
+   Vite rewrites these /assets/... URLs to match `base` in vite.config.ts. */
+@font-face {
+  font-family: "Pixelify Sans";
+  font-weight: 400;
+  src: url("/assets/fonts/PixelifySans-Regular.ttf") format("truetype");
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Pixelify Sans";
+  font-weight: 700;
+  src: url("/assets/fonts/PixelifySans-Bold.ttf") format("truetype");
+  font-display: swap;
+}
+
 body {
   margin: 0;
   padding: 0;
   color: rgba(255, 255, 255, 0.87);
   background-color: #000000;
-  font-family: system-ui, sans-serif;
+  font-family: "Pixelify Sans", system-ui, sans-serif;
 }
 
 /* React renders into #app; it fills the window so the canvas can too */

@@ -5,6 +5,20 @@
 export const assets = [
   { alias: "bunny", src: "assets/bunny.png" },
   { alias: "sfx-press", src: "assets/sounds/sfx-press.wav" },
+  // Fonts load like any other asset. `family` is the name to use in a text
+  // style's fontFamily; `weights` says which fontWeight this file is. Each
+  // weight is its own file, because a pixel font can't be made bold by
+  // smearing the pixels: the bold letters are drawn separately.
+  {
+    alias: "font-pixelify",
+    src: "assets/fonts/PixelifySans-Regular.ttf",
+    data: { family: "Pixelify Sans", weights: ["normal"] },
+  },
+  {
+    alias: "font-pixelify-bold",
+    src: "assets/fonts/PixelifySans-Bold.ttf",
+    data: { family: "Pixelify Sans", weights: ["bold"] },
+  },
 ] as const;
 
 /** Every alias above, as a type, so a typo like "buny" is a compile error */
