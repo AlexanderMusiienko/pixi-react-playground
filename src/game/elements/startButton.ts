@@ -16,7 +16,12 @@ export function createStartButton(label = "Start Game") {
     pressedView: view(colors.pressed),
     text: new Text({
       text: label,
-      style: { fill: textColor, fontSize: 22, fontWeight: "bold" },
+      style: {
+        fontFamily: GAME_CONFIG.fontFamily,
+        fill: textColor,
+        fontSize: 22,
+        fontWeight: "bold",
+      },
     }),
     anchor: 0.5,
     animations: {

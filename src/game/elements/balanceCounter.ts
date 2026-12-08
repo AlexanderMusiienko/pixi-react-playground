@@ -32,13 +32,18 @@ export function createBalanceCounter(app: Application) {
   const caption = (text: string, y: number) => {
     const label = new Text({
       text,
-      style: { fill: captionColor, fontSize: 16 },
+      style: {
+        fontFamily: GAME_CONFIG.fontFamily,
+        fill: captionColor,
+        fontSize: 16,
+      },
     });
     label.y = y;
     return label;
   };
 
   const valueStyle = {
+    fontFamily: GAME_CONFIG.fontFamily,
     fill: textColor,
     fontSize: 40,
     fontWeight: "bold",

@@ -25,7 +25,12 @@ export function createButton(label: string) {
 
   const text = new Text({
     text: label,
-    style: { fill: textColor, fontSize, fontWeight: "bold" },
+    style: {
+      fontFamily: GAME_CONFIG.fontFamily,
+      fill: textColor,
+      fontSize,
+      fontWeight: "400",
+    },
   });
   // Anchor 0.5 makes the text's position its centre, so placing it at the
   // middle of the rectangle centres it, whatever the label's length
