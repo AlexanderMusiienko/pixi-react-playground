@@ -1,0 +1,24 @@
+import type { Application, Container } from "pixi.js";
+
+import { createMainScene } from "@/game/scenes/mainScene.ts";
+import { createSolarSystemScene } from "@/game/scenes/solarSystemScene.ts";
+import { createUiBasicsScene } from "@/game/scenes/uiBasicsScene.ts";
+import type { ExampleId } from "@/shared/examples.ts";
+import type { GameEvents } from "@/shared/types.ts";
+
+/** A function that builds one example's scene, ready to add to the stage */
+type SceneFactory = (app: Application, events: GameEvents) => Container;
+
+/**
+ * Which scene each tab shows. `Record<ExampleId, ...>` makes this a compile
+ * error until every id in shared/examples.ts has a scene here.
+ *
+ * Each scene must clean up after itself when it is destroyed: anything it
+ * hooked onto something longer-lived (the ticker, the renderer) is unhooked
+ * in a `scene.once("destroyed", ...)` listener.
+ */
+export const SCENES: Record<ExampleId, SceneFactory> = {
+  main: createMainScene,
+  solar: createSolarSystemScene,
+  ui: createUiBasicsScene,
+};

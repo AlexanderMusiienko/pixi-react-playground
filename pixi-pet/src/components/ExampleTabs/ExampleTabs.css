@@ -1,0 +1,28 @@
+.example-tabs {
+  display: flex;
+  gap: 4px;
+  padding: 8px 8px 0;
+  background: #1b2233;
+}
+
+.example-tabs__tab {
+  padding: 8px 16px;
+  border: none;
+  border-radius: 8px 8px 0 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  opacity: 0.7;
+}
+
+.example-tabs__tab:hover {
+  opacity: 1;
+}
+
+/* The selected tab takes the game's background colour, so it looks joined
+   to the canvas under it */
+.example-tabs__tab[aria-selected="true"] {
+  background: #7c95be;
+  opacity: 1;
+}
