@@ -5,10 +5,11 @@ import { GAME_CONFIG } from "@/game/config.ts";
 import { createBunnyGrid } from "@/game/elements/bunnyGrid.ts";
 import { createSpinningCube } from "@/game/elements/spinningCube.ts";
 import { createStartButton } from "@/game/elements/startButton.ts";
+import { fitToScreen, followScreenSize } from "@/game/layout.ts";
 import { playSound } from "@/services/sound.ts";
 import type { GameEvents } from "@/shared/types.ts";
 
-const { margin: MARGIN, cubeSize, grid: gridConfig } = GAME_CONFIG;
+const { cubeSize, grid: gridConfig } = GAME_CONFIG;
 
 /**
  * A "Start Game" button in front of a spinning 3D cube. Pressing the button
@@ -31,23 +32,9 @@ export function createMainScene(app: Application, events: GameEvents) {
 
   scene.addChild(createSpinningCube(app, cubeSize), content);
 
-  // Centre the content, and shrink it if it doesn't fit the screen.
-  // The bounds are measured each time, so the layout follows the content:
-  // first just the button, then the button plus the grid.
-  const fit = (width: number, height: number) => {
-    const bounds = content.getLocalBounds();
-
-    // The pivot is the point of the scene that lands on `scene.position`
-    scene.pivot.set(bounds.x + bounds.width / 2, bounds.y + bounds.height / 2);
-    scene.position.set(width / 2, height / 2);
-    scene.scale.set(
-      Math.min(
-        1,
-        width / (bounds.width + MARGIN * 2),
-        height / (bounds.height + MARGIN * 2),
-      ),
-    );
-  };
+  // Centre the content, and shrink it if it doesn't fit the screen
+  const fit = (width: number, height: number) =>
+    fitToScreen(scene, content, width, height);
 
   startButton.onPress.connect(() => {
     playSound("sfx-press");
@@ -56,8 +43,9 @@ export function createMainScene(app: Application, events: GameEvents) {
     fit(app.screen.width, app.screen.height);
   });
 
-  fit(app.screen.width, app.screen.height);
-  app.renderer.on("resize", fit);
+  // Lays the scene out now and on every resize, and stops listening to
+  // resizes once this scene is destroyed (when you switch tabs)
+  followScreenSize(app, scene, fit);
 
   return scene;
 }

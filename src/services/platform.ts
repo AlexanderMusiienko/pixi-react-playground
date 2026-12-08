@@ -13,7 +13,7 @@ export async function initPlatform() {}
 export function setLoadingProgress(_progress: number) {}
 
 /**
- * Runs once the scene is on screen and the game can be played. A platform
+ * Runs once PixiJS is running and the first scene can go on screen. A platform
  * that pauses the game can stop `app.ticker` here.
  */
 export function gameReady(_app: Application) {}

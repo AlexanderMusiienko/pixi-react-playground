@@ -1,44 +1,67 @@
 import { useEffect, useRef } from "react";
 
 import { startGame } from "@/game/startGame.ts";
+import type { Game } from "@/game/startGame.ts";
+import type { ExampleId } from "@/shared/examples.ts";
 import type { GameEvents } from "@/shared/types.ts";
 
 import "./PixiCanvas.css";
+
+type PixiCanvasProps = GameEvents & {
+  /** The example to show. Changing it swaps the scene, not the whole game. */
+  example: ExampleId;
+};
 
 /**
  * A React component that owns one PixiJS game. React renders an empty <div>,
  * and the effect below starts Pixi inside it once the <div> is on the page.
  */
-export function PixiCanvas({ onBuild }: GameEvents) {
+export function PixiCanvas({ example, onBuild }: PixiCanvasProps) {
   const hostRef = useRef<HTMLDivElement>(null);
+  // The running game, once startGame has finished (it is async)
+  const gameRef = useRef<Game | null>(null);
 
-  // Keep the latest callback in a ref, so the game always calls the current
-  // one without having to restart when the parent re-renders
+  // Keep the latest props in refs, so the game always sees the current ones
+  // without having to restart when the parent re-renders
   const onBuildRef = useRef(onBuild);
+  const exampleRef = useRef(example);
   useEffect(() => {
     onBuildRef.current = onBuild;
+    exampleRef.current = example;
   });
 
+  // Start the game once, when the component mounts
   useEffect(() => {
     const host = hostRef.current!;
-    let destroy: (() => void) | undefined;
     let unmounted = false;
 
     startGame(host, { onBuild: (count) => onBuildRef.current(count) }).then(
-      (stop) => {
+      (game) => {
         // React can unmount before Pixi finishes starting (for example when
         // you edit this file and Vite hot-reloads it). If so, stop right away.
-        if (unmounted) stop();
-        else destroy = stop;
+        if (unmounted) {
+          game.destroy();
+          return;
+        }
+        gameRef.current = game;
+        // The tab can change while Pixi starts, so read the latest one
+        game.showExample(exampleRef.current);
       },
     );
 
     // The cleanup runs when the component unmounts
     return () => {
       unmounted = true;
-      destroy?.();
+      gameRef.current?.destroy();
+      gameRef.current = null;
     };
   }, []);
+
+  // Swap the scene whenever the selected tab changes. Before the game has
+  // started this does nothing; the effect above shows the right example then.
+  useEffect(() => {
+    gameRef.current?.showExample(example);
+  }, [example]);
 
   return <div ref={hostRef} className="pixi-host" />;
 }

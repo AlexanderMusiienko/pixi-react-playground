@@ -18,10 +18,14 @@ export function createBunnyGrid() {
   const build = () => {
     // Remove the previous bunnies and free them. Without destroy() the old
     // sprites would stay in memory, and without removeChildren() they would
-    // keep piling up on screen.
-    grid.removeChildren().forEach((child) => child.destroy());
+    // keep piling up on screen. A bunny can still be popping in, so stop its
+    // gsap tween first, or gsap would keep animating a destroyed sprite.
+    grid.removeChildren().forEach((child) => {
+      gsap.killTweensOf(child.scale);
+      child.destroy();
+    });
 
-    // All sprites can share one texture: it is loaded once, in main.ts
+    // All sprites can share one texture: it is loaded once, in startGame.ts
     const texture = Assets.get("bunny");
 
     for (let i = 0; i < COLUMNS * ROWS; i++) {

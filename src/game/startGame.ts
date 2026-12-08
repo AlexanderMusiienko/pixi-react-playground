@@ -3,25 +3,47 @@
 import "@pixi/3d";
 // Registers the asset loader for sound files
 import "@pixi/sound";
-import { initDevtools } from "@pixi/devtools";
 import { Application, Assets } from "pixi.js";
+import type { Container } from "pixi.js";
+import { DEFAULTS as TWEEN_DEFAULTS } from "tweedle.js";
 
 import { assets } from "@/game/assets.ts";
 import { GAME_CONFIG } from "@/game/config.ts";
-import { createMainScene } from "@/game/scenes/mainScene.ts";
+import { SCENES } from "@/game/examples.ts";
+import { connectDevtools, disconnectDevtools } from "@/services/devtools.ts";
 import {
   gameReady,
   initPlatform,
   setLoadingProgress,
 } from "@/services/platform.ts";
+import type { ExampleId } from "@/shared/examples.ts";
 import type { GameEvents } from "@/shared/types.ts";
 
+// @pixi/ui animates its buttons with tweedle.js, which keeps every running
+// animation in one shared list. If a button is destroyed mid-animation (say
+// you switch tabs while it is still shrinking back from a hover), its
+// animation stays in that list and crashes the next time it updates. This
+// check makes tweedle skip, and drop, animations whose target is destroyed.
+// It must run before any button is created, so it sits at the top level.
+TWEEN_DEFAULTS.safetyCheckFunction = (target) =>
+  !(target as Container).destroyed;
+
+/** What `startGame` hands back to React */
+export type Game = {
+  /** Destroys the scene on screen, if any, and shows this example instead */
+  showExample: (id: ExampleId) => void;
+  /** Removes the canvas and frees everything, GPU memory included */
+  destroy: () => void;
+};
+
 /**
- * Starts PixiJS inside `host` and builds the scene. The game knows nothing
- * about React: React only calls `startGame` and later the `destroy` function
- * it returns.
+ * Starts PixiJS inside `host`. The game knows nothing about React: React only
+ * calls `startGame` and then the functions of the `Game` it returns.
  */
-export async function startGame(host: HTMLElement, events: GameEvents) {
+export async function startGame(
+  host: HTMLElement,
+  events: GameEvents,
+): Promise<Game> {
   await initPlatform();
 
   const app = new Application();
@@ -37,18 +59,40 @@ export async function startGame(host: HTMLElement, events: GameEvents) {
     antialias: false,
   });
 
-  // Lets the PixiJS DevTools browser extension inspect the scene
-  initDevtools({ app });
+  // Lets the PixiJS DevTools browser extension inspect the scene. Only in
+  // development: `import.meta.env.DEV` is replaced by `false` in production
+  // builds, so players can't poke around in the game from their console.
+  if (import.meta.env.DEV) connectDevtools(app);
 
   host.appendChild(app.canvas);
 
   // Assets are cached, so loading them again after a restart is instant
   await Assets.load([...assets], setLoadingProgress);
 
-  app.stage.addChild(createMainScene(app, events));
-
   gameReady(app);
 
-  // Removes the canvas and frees the scene and its GPU memory
-  return () => app.destroy(true, { children: true });
+  // One Application (one canvas, one WebGL context) serves every example;
+  // switching tabs only swaps the scene on its stage. Making a new
+  // Application per tab would also work, but starting one is slow and
+  // browsers only allow a handful of WebGL contexts per page.
+  let current: Container | undefined;
+
+  const showExample = (id: ExampleId) => {
+    // `children: true` destroys the whole tree under the scene too. Shared
+    // textures (like the bunny, owned by Assets) are left alone, so the next
+    // scene can use them straight away.
+    current?.destroy({ children: true });
+
+    current = SCENES[id](app, events);
+    app.stage.addChild(current);
+  };
+
+  return {
+    showExample,
+    destroy: () => {
+      // Must come first: the extension needs the renderer to still exist
+      disconnectDevtools();
+      app.destroy(true, { children: true });
+    },
+  };
 }
