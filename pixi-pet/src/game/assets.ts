@@ -4,7 +4,6 @@
  */
 export const assets = [
   { alias: "bunny", src: "assets/bunny.png" },
-  { alias: "sfx-press", src: "assets/sounds/sfx-press.wav" },
   // Fonts load like any other asset. `family` is the name to use in a text
   // style's fontFamily; `weights` says which fontWeight this file is. Each
   // weight is its own file, because a pixel font can't be made bold by
@@ -21,5 +20,14 @@ export const assets = [
   },
 ] as const;
 
-/** Every alias above, as a type, so a typo like "buny" is a compile error */
-export type AssetAlias = (typeof assets)[number]["alias"];
+/**
+ * Sound files. They are not in the list above: browsers only allow audio
+ * after the player has clicked or pressed a key, so services/sound.ts loads
+ * them on the first click instead of at startup.
+ */
+export const sounds = [
+  { alias: "sfx-press", src: "assets/sounds/sfx-press.wav" },
+] as const;
+
+/** Every sound alias, as a type, so a typo like "sfx-pres" is a compile error */
+export type SoundAlias = (typeof sounds)[number]["alias"];

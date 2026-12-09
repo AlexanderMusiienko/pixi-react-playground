@@ -1,8 +1,6 @@
 // Registers PixiJS 3D, so app.init loads its WebGL or WebGPU code. Keep this
 // import here even if your 3D code moves to a lazily loaded file.
 import "@pixi/3d";
-// Registers the asset loader for sound files
-import "@pixi/sound";
 import { Application, Assets } from "pixi.js";
 import type { Container } from "pixi.js";
 import { DEFAULTS as TWEEN_DEFAULTS } from "tweedle.js";
