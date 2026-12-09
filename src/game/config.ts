@@ -90,6 +90,31 @@ export const GAME_CONFIG = {
     lineColor: "#ffffff",
     textColor: "#ffffff",
   },
+  /** The "Coin rain" tab: falling coins with a HUD on top */
+  coinRain: {
+    coinCount: 50,
+    /** Radius of the coin drawing, in pixels, before random scaling */
+    coinRadius: 22,
+    /** Each coin gets a random size between these scales */
+    minScale: 0.6,
+    maxScale: 1.1,
+    /** Fall speed, in pixels per frame at 60 fps */
+    minSpeed: 2,
+    maxSpeed: 6,
+    /** Biggest spin, in radians per frame at 60 fps (either direction) */
+    maxSpin: 0.08,
+    hud: {
+      height: 76,
+      color: "#1b2233",
+      alpha: 0.85,
+      /** Space between the HUD's edge and its contents, in pixels */
+      padding: 16,
+      counterColor: "#ffd23f",
+      counterFontSize: 30,
+      /** Room kept free on the left for the "Pixi PET" title React draws */
+      leftInset: 110,
+    },
+  },
   /** The "UI basics" tab: two buttons, a colour grid and a balance counter */
   uiBasics: {
     /** Space between the buttons and the panels, and between the panels */
