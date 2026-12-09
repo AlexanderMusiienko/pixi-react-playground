@@ -12,7 +12,8 @@ export const EXAMPLES = [
   { id: "ui", label: "UI basics" },
   { id: "ticker", label: "Ticker" },
   { id: "sine", label: "Sine wave" },
+  { id: "coins", label: "Coin rain" },
 ] as const;
 
-/** "main" | "solar" | "ui" | "ticker" | "sine", worked out from the list above */
+/** "main" | "solar" | ... | "coins", worked out from the list above */
 export type ExampleId = (typeof EXAMPLES)[number]["id"];
