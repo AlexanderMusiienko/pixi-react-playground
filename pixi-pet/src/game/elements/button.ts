@@ -11,7 +11,8 @@ const { width, height, radius, color, hoverColor, textColor, fontSize } =
  * FancyButton; this one shows what such a library does underneath.)
  *
  * Listen for clicks with `button.on("pointertap", ...)`. The button's
- * position is its centre.
+ * position is its centre. `button.setLabel("...")` changes its text, which
+ * is handy for toggles.
  */
 export function createButton(label: string) {
   const button = new Container();
@@ -57,5 +58,9 @@ export function createButton(label: string) {
   button.on("pointerup", () => button.scale.set(1));
   button.on("pointerupoutside", () => button.scale.set(1));
 
-  return button;
+  // Object.assign adds setLabel to the Container itself, so callers still get
+  // a normal display object they can position and add to the stage
+  return Object.assign(button, {
+    setLabel: (newLabel: string) => (text.text = newLabel),
+  });
 }

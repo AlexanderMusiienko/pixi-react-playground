@@ -52,6 +52,44 @@ export const GAME_CONFIG = {
     textColor: "#ffffff",
     fontSize: 18,
   },
+  /** The on/off switch made by game/elements/toggle.ts */
+  toggle: {
+    width: 64,
+    height: 34,
+    onColor: "#21eaa7",
+    offColor: "#2b2d42",
+    knobColor: "#ffffff",
+    /** Space between the switch and its label, in pixels */
+    gap: 12,
+    textColor: "#ffffff",
+    fontSize: 20,
+    /** Seconds the knob takes to slide across */
+    duration: 0.15,
+  },
+  /** The "Ticker" tab: rotation with and without deltaTime */
+  tickerDemo: {
+    /** Radians added per frame (60 fps) */
+    spinSpeed: 0.05,
+    spriteScale: 3,
+    /** Distance between the centres of the two sprites, in pixels */
+    spacing: 300,
+    /** FPS limit the button switches on */
+    fpsLimit: 30,
+    textColor: "#ffffff",
+  },
+  /** The "Sine wave" tab: movement along a sine wave driven by time */
+  sineWave: {
+    /** How far the bunny goes up and down from the middle line, in pixels */
+    amplitude: 80,
+    /** Seconds for one full up-and-down cycle */
+    period: 5,
+    /** Horizontal length of one cycle, in pixels */
+    wavelength: 300,
+    /** How many cycles fit across the track before the bunny wraps around */
+    waves: 5,
+    lineColor: "#ffffff",
+    textColor: "#ffffff",
+  },
   /** The "UI basics" tab: two buttons, a colour grid and a balance counter */
   uiBasics: {
     /** Space between the buttons and the panels, and between the panels */
