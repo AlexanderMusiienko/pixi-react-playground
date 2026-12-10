@@ -1,0 +1,46 @@
+/* Sits on top of the (empty) canvas and scrolls if the cards don't fit */
+.group-overview {
+  position: absolute;
+  inset: 0;
+  overflow: auto;
+  padding: 56px 24px 24px;
+}
+
+.group-overview h2 {
+  margin: 0 0 16px;
+}
+
+.group-overview ul {
+  display: grid;
+  /* As many 220px+ columns as fit, sharing the leftover space */
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 12px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.group-overview button {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  width: 100%;
+  height: 100%;
+  padding: 16px;
+  border: none;
+  border-radius: 12px;
+  background: #2b2d42;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.group-overview button:hover {
+  background: #4361ee;
+}
+
+.group-overview span {
+  font-size: 0.85em;
+  opacity: 0.8;
+}

@@ -8,8 +8,11 @@ import type { GameEvents } from "@/shared/types.ts";
 import "./PixiCanvas.css";
 
 type PixiCanvasProps = GameEvents & {
-  /** The example to show. Changing it swaps the scene, not the whole game. */
-  example: ExampleId;
+  /**
+   * The example to show, or null for none. Changing it swaps the scene, not
+   * the whole game.
+   */
+  example: ExampleId | null;
 };
 
 /**
