@@ -67,6 +67,12 @@ export async function startGame(
 
   host.appendChild(app.canvas);
 
+  // resizeTo only reacts to the window changing size. The host can change
+  // size on its own too, for example when a second row of tabs appears above
+  // it, so watch the element itself and resize the canvas with it.
+  const hostObserver = new ResizeObserver(() => app.resize());
+  hostObserver.observe(host);
+
   // Assets are cached, so loading them again after a restart is instant
   await Assets.load([...assets], setLoadingProgress);
 
@@ -95,6 +101,7 @@ export async function startGame(
     destroy: () => {
       // Must come first: the extension needs the renderer to still exist
       disconnectDevtools();
+      hostObserver.disconnect();
       app.destroy(true, { children: true });
     },
   };

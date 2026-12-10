@@ -144,6 +144,25 @@ export const GAME_CONFIG = {
       captionColor: "#dfe7f5",
     },
   },
+  /** The "Event System" tab: hover and click, drag and drop, bubbling */
+  eventSystem: {
+    /** Size of each of the three panels, in pixels */
+    panelWidth: 300,
+    panelHeight: 480,
+    /** Space between the panels, in pixels */
+    gap: 24,
+    panelColor: "#1b2233",
+    panelAlpha: 0.35,
+    titleColor: "#ffd23f",
+    textColor: "#ffffff",
+    bunnyScale: 4,
+    /** Colour the bunny takes while the pointer is over it */
+    hoverTint: "#ff6b6b",
+    /** See-through while it is being dragged */
+    dragAlpha: 0.7,
+    /** Fill colours of the nested boxes, outermost first */
+    levelColors: ["#3a86ff", "#8338ec", "#ff006e"],
+  },
   startButton: {
     width: 180,
     height: 60,

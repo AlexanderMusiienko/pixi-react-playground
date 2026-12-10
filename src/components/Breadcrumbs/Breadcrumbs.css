@@ -6,6 +6,8 @@
 
 .breadcrumbs ol {
   display: flex;
+  /* A long trail continues on the next line instead of squeezing the steps */
+  flex-wrap: wrap;
   gap: 8px;
   margin: 0;
   padding: 0;
@@ -25,6 +27,7 @@
   background: none;
   color: #9fb7e0;
   font: inherit;
+  text-align: left;
   cursor: pointer;
 }
 
