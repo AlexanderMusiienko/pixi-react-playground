@@ -26,3 +26,16 @@
   background: #7c95be;
   opacity: 1;
 }
+
+/* The second row, for the examples inside a group: a step lighter than the
+   first row, with smaller pill-shaped tabs */
+.example-tabs--sub {
+  padding: 6px 8px;
+  background: #2b3550;
+}
+
+.example-tabs--sub .example-tabs__tab {
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 0.9em;
+}

@@ -1,0 +1,37 @@
+.breadcrumbs {
+  padding: 6px 16px;
+  background: #11172a;
+  font-size: 0.85em;
+}
+
+.breadcrumbs ol {
+  display: flex;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/* The "›" between steps is drawn by CSS, so it isn't read out as text */
+.breadcrumbs li + li::before {
+  content: "›";
+  margin-right: 8px;
+  opacity: 0.5;
+}
+
+.breadcrumbs button {
+  padding: 0;
+  border: none;
+  background: none;
+  color: #9fb7e0;
+  font: inherit;
+  cursor: pointer;
+}
+
+.breadcrumbs button:hover {
+  text-decoration: underline;
+}
+
+.breadcrumbs [aria-current="page"] {
+  opacity: 0.8;
+}

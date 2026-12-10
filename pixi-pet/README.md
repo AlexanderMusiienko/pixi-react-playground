@@ -16,7 +16,9 @@ src/
   main.tsx              Entry point: mounts React into index.html
   app/                  Root React component that wires everything together
   components/           React components, one folder each (.tsx + its .css)
-    ExampleTabs/        Tab bar on top that picks the game example
+    Breadcrumbs/        "Pixi basics › Ticker" trail under the tabs
+    ExampleTabs/        Tab rows on top: sections, then a group's examples
+    GroupOverview/      A group's own page: one card per example
     Hud/                HTML overlay with the score
     PixiCanvas/         Hosts the Pixi game inside React
   game/                 Everything PixiJS. No React imports in here.
@@ -30,7 +32,7 @@ src/
   services/             Side effects behind a small API (sound, platform
                         hooks, PixiJS DevTools)
   shared/               Types used by both the React side and the game side
-    examples.ts         The list of tabs (id + label)
+    examples.ts         The menu: examples and groups (id + label)
   styles/               Page-wide CSS
 ```
 
@@ -40,7 +42,8 @@ src/
   talks back through the callbacks in `shared/types.ts` (`GameEvents`).
 - **Imports use the `@/` alias** for `src/`, e.g. `@/game/config.ts`.
   It is set in both `tsconfig.json` and `vite.config.ts`.
-- **New example tab?** Add it to `shared/examples.ts`, write its scene in
+- **New example tab?** Add it to `MENU` in `shared/examples.ts` (at the top
+  level, or inside a group's `children`), write its scene in
   `game/scenes/`, and map it in `game/examples.ts`. A scene is destroyed when
   you leave its tab, so anything it hooks onto the ticker or the renderer
   must be unhooked in `scene.once("destroyed", ...)` (see `game/layout.ts`).

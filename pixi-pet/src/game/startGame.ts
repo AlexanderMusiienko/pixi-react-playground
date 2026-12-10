@@ -28,8 +28,11 @@ TWEEN_DEFAULTS.safetyCheckFunction = (target) =>
 
 /** What `startGame` hands back to React */
 export type Game = {
-  /** Destroys the scene on screen, if any, and shows this example instead */
-  showExample: (id: ExampleId) => void;
+  /**
+   * Destroys the scene on screen, if any, and shows this example instead.
+   * null shows no scene at all (just the background).
+   */
+  showExample: (id: ExampleId | null) => void;
   /** Removes the canvas and frees everything, GPU memory included */
   destroy: () => void;
 };
@@ -75,12 +78,14 @@ export async function startGame(
   // browsers only allow a handful of WebGL contexts per page.
   let current: Container | undefined;
 
-  const showExample = (id: ExampleId) => {
+  const showExample = (id: ExampleId | null) => {
     // `children: true` destroys the whole tree under the scene too. Shared
     // textures (like the bunny, owned by Assets) are left alone, so the next
     // scene can use them straight away.
     current?.destroy({ children: true });
+    current = undefined;
 
+    if (id === null) return;
     current = SCENES[id](app, events);
     app.stage.addChild(current);
   };
