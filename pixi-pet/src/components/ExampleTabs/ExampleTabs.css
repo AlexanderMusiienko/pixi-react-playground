@@ -1,5 +1,7 @@
 .example-tabs {
   display: flex;
+  /* Long labels move to a second line on narrow screens */
+  flex-wrap: wrap;
   gap: 4px;
   padding: 8px 8px 0;
   background: #1b2233;

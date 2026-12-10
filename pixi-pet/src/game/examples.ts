@@ -1,6 +1,7 @@
 import type { Application, Container } from "pixi.js";
 
 import { createCoinRainScene } from "@/game/scenes/coinRainScene.ts";
+import { createEventSystemScene } from "@/game/scenes/eventSystemScene.ts";
 import { createMainScene } from "@/game/scenes/mainScene.ts";
 import { createSineWaveScene } from "@/game/scenes/sineWaveScene.ts";
 import { createSolarSystemScene } from "@/game/scenes/solarSystemScene.ts";
@@ -27,4 +28,5 @@ export const SCENES: Record<ExampleId, SceneFactory> = {
   ticker: createTickerScene,
   sine: createSineWaveScene,
   coins: createCoinRainScene,
+  events: createEventSystemScene,
 };

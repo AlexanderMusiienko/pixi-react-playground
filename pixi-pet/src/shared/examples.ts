@@ -43,6 +43,17 @@ export const MENU = [
       },
     ],
   },
+  {
+    id: "interactivity",
+    label: "Interactivity, UI, and Responsiveness",
+    children: [
+      {
+        id: "events",
+        label: "Event System",
+        description: "Hover and click, drag and drop, and how events bubble",
+      },
+    ],
+  },
 ] as const;
 
 type MenuEntry = (typeof MENU)[number];
@@ -55,7 +66,7 @@ type ExampleEntry =
 
 /** Every id that has a scene: "main" | "solar" | ... | "coins" */
 export type ExampleId = ExampleEntry["id"];
-/** Every group id: "basics" */
+/** Every group id: "basics" | "interactivity" */
 export type GroupId = GroupEntry["id"];
 /** Anything the page can show: an example, or a group's overview */
 export type PageId = ExampleId | GroupId;
