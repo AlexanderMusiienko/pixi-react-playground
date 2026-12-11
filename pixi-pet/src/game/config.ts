@@ -144,6 +144,16 @@ export const GAME_CONFIG = {
       captionColor: "#dfe7f5",
     },
   },
+  /** The dim panels with a title that demos sit in (game/elements/panel.ts) */
+  panel: {
+    color: "#1b2233",
+    alpha: 0.35,
+    radius: 16,
+    titleColor: "#ffd23f",
+    textColor: "#ffffff",
+    /** Where a panel's content starts, below its title and hint */
+    contentTop: 80,
+  },
   /** The "Event System" tab: hover and click, drag and drop, bubbling */
   eventSystem: {
     /** Size of each of the three panels, in pixels */
@@ -151,9 +161,6 @@ export const GAME_CONFIG = {
     panelHeight: 480,
     /** Space between the panels, in pixels */
     gap: 24,
-    panelColor: "#1b2233",
-    panelAlpha: 0.35,
-    titleColor: "#ffd23f",
     textColor: "#ffffff",
     bunnyScale: 4,
     /** Colour the bunny takes while the pointer is over it */
@@ -162,6 +169,45 @@ export const GAME_CONFIG = {
     dragAlpha: 0.7,
     /** Fill colours of the nested boxes, outermost first */
     levelColors: ["#3a86ff", "#8338ec", "#ff006e"],
+  },
+  /** The "Hit area and Button State" tab */
+  hitAreaDemo: {
+    /** Space between the two panels, in pixels */
+    gap: 24,
+    hitPanel: { width: 440, height: 460 },
+    /** Size of each of the three Button panels */
+    buttonPanel: { width: 300, height: 460 },
+    /** How many lines the event log keeps */
+    logLines: 8,
+    /** The clickable panel the nested button sits on */
+    clickablePanelColor: "#2b3550",
+    clickablePanelFlash: "#ffd23f",
+    bunnyScale: 3,
+    /** Extra room the padded hit area adds on every side, in texture pixels */
+    padding: 10,
+    /** Radius of the round hit area, in texture pixels */
+    circleRadius: 9,
+    hoverTint: "#ff6b6b",
+    outlineColor: "#21eaa7",
+    textColor: "#ffffff",
+  },
+  /** The Button class in game/elements/stateButton.ts */
+  stateButton: {
+    width: 220,
+    height: 64,
+    radius: 16,
+    fontSize: 22,
+    /** Radius of the round button's drawing, in pixels */
+    circleRadius: 44,
+    /** How much bigger the round button's clickable circle is, in pixels */
+    touchPadding: 24,
+    /** How the button looks in each state */
+    states: {
+      idle: { color: "#2b2d42", textColor: "#ffffff", scale: 1 },
+      hover: { color: "#4361ee", textColor: "#ffffff", scale: 1.05 },
+      pressed: { color: "#1d3bb3", textColor: "#dfe7f5", scale: 0.95 },
+      disabled: { color: "#5c6378", textColor: "#a0a6b5", scale: 1 },
+    },
   },
   startButton: {
     width: 180,

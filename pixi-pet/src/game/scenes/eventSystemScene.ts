@@ -10,17 +10,15 @@ import {
 import type { Application, FederatedPointerEvent } from "pixi.js";
 
 import { GAME_CONFIG } from "@/game/config.ts";
+import { createPanel } from "@/game/elements/panel.ts";
 import { createToggle } from "@/game/elements/toggle.ts";
-import { fitBoxToScreen, followScreenSize } from "@/game/layout.ts";
+import { followPanelLayout } from "@/game/layout.ts";
 import { playSound } from "@/services/sound.ts";
 
 const {
   panelWidth,
   panelHeight,
   gap,
-  panelColor,
-  panelAlpha,
-  titleColor,
   textColor,
   bunnyScale,
   hoverTint,
@@ -29,7 +27,7 @@ const {
 } = GAME_CONFIG.eventSystem;
 
 /** Where the content of a panel starts, below its title and hint */
-const contentTop = 80;
+const { contentTop } = GAME_CONFIG.panel;
 
 const textStyle = {
   fontFamily: GAME_CONFIG.fontFamily,
@@ -45,41 +43,17 @@ const clamp = (value: number, min: number, max: number) =>
   Math.min(max, Math.max(min, value));
 
 /**
- * An empty panel: a dim rounded rectangle with a title and a one-line hint
- * at the top. Each demo draws its content inside it, below `contentTop`.
- */
-function createPanel(title: string, hint: string) {
-  const panel = new Container();
-
-  const background = new Graphics()
-    .roundRect(0, 0, panelWidth, panelHeight, 16)
-    .fill({ color: panelColor, alpha: panelAlpha });
-
-  const titleText = new Text({
-    text: title,
-    style: { ...textStyle, fill: titleColor, fontSize: 20, fontWeight: "bold" },
-  });
-  titleText.anchor.set(0.5, 0);
-  titleText.position.set(panelWidth / 2, 14);
-
-  const hintText = new Text({ text: hint, style: textStyle });
-  hintText.anchor.set(0.5, 0);
-  hintText.position.set(panelWidth / 2, 44);
-
-  panel.addChild(background, titleText, hintText);
-  return panel;
-}
-
-/**
  * 1. Hover and click. A sprite only gets pointer events once its eventMode
  * is "static" (or "dynamic"). The default, "passive", skips it when Pixi
  * looks for what is under the pointer.
  */
 function createHoverDemo() {
-  const panel = createPanel(
-    "Hover and click",
-    "Hover to tint the bunny, click it to count",
-  );
+  const panel = createPanel({
+    title: "Hover and click",
+    hint: "Hover to tint the bunny, click it to count",
+    width: panelWidth,
+    height: panelHeight,
+  });
 
   const bunny = new Sprite(Assets.get("bunny"));
   bunny.anchor.set(0.5);
@@ -121,7 +95,12 @@ function createHoverDemo() {
  * pointerdown and removed again on pointerup / pointerupoutside.
  */
 function createDragDemo(app: Application) {
-  const panel = createPanel("Drag and drop", "Drag the bunny around the panel");
+  const panel = createPanel({
+    title: "Drag and drop",
+    hint: "Drag the bunny around the panel",
+    width: panelWidth,
+    height: panelHeight,
+  });
 
   const bunny = new Sprite(Assets.get("bunny"));
   bunny.anchor.set(0.5);
@@ -205,10 +184,12 @@ function createDragDemo(app: Application) {
  * call stopPropagation() to stop it going further up.
  */
 function createBubblingDemo() {
-  const panel = createPanel(
-    "Event bubbling",
-    "Click a box. Details go to the console too",
-  );
+  const panel = createPanel({
+    title: "Event bubbling",
+    hint: "Click a box. Details go to the console too",
+    width: panelWidth,
+    height: panelHeight,
+  });
 
   // Three boxes, each inside the one before it
   const sizes = [
@@ -312,9 +293,7 @@ function createBubblingDemo() {
 
 /**
  * Three panels, one per part of Pixi's event system: hover and click, drag
- * and drop, and how events bubble through containers. They sit side by side
- * on a wide screen and stack in a column on a tall one (a phone held
- * upright), whichever lets them be drawn bigger.
+ * and drop, and how events bubble through containers.
  */
 export function createEventSystemScene(app: Application) {
   const scene = new Container();
@@ -322,34 +301,7 @@ export function createEventSystemScene(app: Application) {
   const panels = [createHoverDemo(), createDragDemo(app), createBubblingDemo()];
   scene.addChild(...panels);
 
-  const count = panels.length;
-  const row = {
-    x: 0,
-    y: 0,
-    width: count * panelWidth + (count - 1) * gap,
-    height: panelHeight,
-  };
-  const column = {
-    x: 0,
-    y: 0,
-    width: panelWidth,
-    height: count * panelHeight + (count - 1) * gap,
-  };
-
-  followScreenSize(app, scene, (width, height) => {
-    // The arrangement whose shape is closer to the screen's gets the bigger
-    // scale: compare how much each would have to shrink to fit
-    const fit = (box: { width: number; height: number }) =>
-      Math.min(width / box.width, height / box.height);
-    const inRow = fit(row) >= fit(column);
-
-    panels.forEach((panel, i) => {
-      panel.x = inRow ? i * (panelWidth + gap) : 0;
-      panel.y = inRow ? 0 : i * (panelHeight + gap);
-    });
-
-    fitBoxToScreen(scene, inRow ? row : column, width, height);
-  });
+  followPanelLayout(app, scene, panels, gap);
 
   return scene;
 }

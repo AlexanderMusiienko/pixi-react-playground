@@ -27,7 +27,7 @@ type ToggleOptions = {
 /**
  * An on/off switch like the ones in phone settings: a pill-shaped track with
  * a round knob that slides right (on) or left (off), and a label next to it.
- * Click the switch or the label to flip it.
+ * Click the switch or the label to flip it, or call `toggle.setValue(on)`.
  *
  * The toggle's position is its centre.
  */
@@ -75,22 +75,28 @@ export function createToggle({ label, value, onChange }: ToggleOptions) {
   // rectangle clickable (in the toggle's own coordinates).
   toggle.hitArea = new Rectangle(0, 0, toggle.width, height);
 
-  toggle.on("pointertap", () => {
-    on = !on;
+  // Moves the switch to a state, sliding the knob instead of jumping.
+  // overwrite stops a half-finished slide when you click quickly twice.
+  const slideTo = (state: boolean) => {
+    on = state;
     track.tint = on ? onColor : offColor;
-    // Slide the knob instead of jumping. overwrite stops a half-finished
-    // slide when you click quickly twice in a row.
     gsap.to(knob, {
       x: knobX(on),
       duration,
       ease: "power2.out",
       overwrite: true,
     });
+  };
+
+  toggle.on("pointertap", () => {
+    slideTo(!on);
     onChange(on);
   });
 
   // gsap would keep animating the knob after it is destroyed
   toggle.once("destroyed", () => gsap.killTweensOf(knob));
 
-  return toggle;
+  // setValue flips the switch from code (a keyboard shortcut, say). It
+  // doesn't call onChange: the caller already knows what it changed.
+  return Object.assign(toggle, { setValue: slideTo });
 }

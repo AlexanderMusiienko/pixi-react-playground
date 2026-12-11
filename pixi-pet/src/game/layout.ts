@@ -1,6 +1,7 @@
 import type { Application, Container, Rectangle } from "pixi.js";
 
 import { GAME_CONFIG } from "@/game/config.ts";
+import type { Panel } from "@/game/elements/panel.ts";
 
 /** An area of a scene, in the scene's own coordinates */
 type Box = Pick<Rectangle, "x" | "y" | "width" | "height">;
@@ -72,4 +73,56 @@ export function followScreenSize(
 
   // When the whole app is destroyed, the renderer can already be gone, hence ?.
   scene.once("destroyed", () => app.renderer?.off("resize", layout));
+}
+
+/**
+ * Lays `panels` out side by side on a wide screen and in a column on a tall
+ * one (a phone held upright), whichever lets them be drawn bigger, then fits
+ * them to the screen. Runs again on every resize, until `scene` is destroyed.
+ */
+export function followPanelLayout(
+  app: Application,
+  scene: Container,
+  panels: Panel[],
+  gap: number,
+) {
+  const gaps = gap * (panels.length - 1);
+  const widths = panels.map((panel) => panel.panelWidth);
+  const heights = panels.map((panel) => panel.panelHeight);
+  const sum = (values: number[]) => values.reduce((a, b) => a + b, 0);
+
+  const row = {
+    x: 0,
+    y: 0,
+    width: sum(widths) + gaps,
+    height: Math.max(...heights),
+  };
+  const column = {
+    x: 0,
+    y: 0,
+    width: Math.max(...widths),
+    height: sum(heights) + gaps,
+  };
+
+  followScreenSize(app, scene, (width, height) => {
+    // Compare how much each arrangement would have to shrink to fit: the
+    // one closer to the screen's shape shrinks less
+    const fit = (box: Box) => Math.min(width / box.width, height / box.height);
+    const inRow = fit(row) >= fit(column);
+    const box = inRow ? row : column;
+
+    // Each panel is centred across the row's height (or the column's width)
+    let offset = 0;
+    for (const panel of panels) {
+      if (inRow) {
+        panel.position.set(offset, (box.height - panel.panelHeight) / 2);
+        offset += panel.panelWidth + gap;
+      } else {
+        panel.position.set((box.width - panel.panelWidth) / 2, offset);
+        offset += panel.panelHeight + gap;
+      }
+    }
+
+    fitBoxToScreen(scene, box, width, height);
+  });
 }
