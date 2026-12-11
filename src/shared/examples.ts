@@ -52,6 +52,12 @@ export const MENU = [
         label: "Event System",
         description: "Hover and click, drag and drop, and how events bubble",
       },
+      {
+        id: "hitarea",
+        label: "Hit area and Button State",
+        description:
+          "Custom hit areas, and a button with idle, hover, pressed and disabled looks",
+      },
     ],
   },
 ] as const;
