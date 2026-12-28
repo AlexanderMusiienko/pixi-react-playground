@@ -1,27 +1,49 @@
-import { Circle, Container, Graphics, Text } from "pixi.js";
-import type { FederatedPointerEvent } from "pixi.js";
+import { Assets, Circle, Container, Graphics, Sprite, Text } from "pixi.js";
+import type { FederatedPointerEvent, Spritesheet } from "pixi.js";
 
 import { GAME_CONFIG } from "@/game/config.ts";
 
-const { width, height, radius, fontSize, circleRadius, touchPadding, states } =
-  GAME_CONFIG.stateButton;
+const {
+  width,
+  height,
+  radius,
+  fontSize,
+  circleRadius,
+  touchPadding,
+  textColors,
+  drawn,
+  atlas: atlasLooks,
+} = GAME_CONFIG.stateButton;
 
 /** The four looks a button can have */
-export type ButtonState = keyof typeof states;
+export type ButtonState = keyof typeof textColors;
 
 type ButtonOptions = {
   label: string;
   /**
    * "rect": a rounded rectangle that reacts exactly where it is drawn.
    * "circle": a round button whose clickable circle is `touchPadding` px
-   * bigger than the drawing, so it's easy to hit with a finger.
+   * bigger than the picture, so it's easy to hit with a finger.
    */
   shape?: "rect" | "circle";
+  /**
+   * "drawn": a Graphics shape drawn once in white and coloured with tint.
+   * "atlas": a picture per state from the UI atlas.
+   */
+  skin?: "drawn" | "atlas";
 };
 
 /**
  * A button with four states (idle, hover, pressed, disabled) and a small
  * API: `onPress(handler)`, `setEnabled(boolean)` and `setLabel(string)`.
+ *
+ * It comes in two skins, which look different but behave the same:
+ * - "drawn" (default): one white Graphics shape, coloured per state with
+ *   `tint`. Changing tint is free: the shape is never redrawn.
+ * - "atlas": each state is its own picture in the UI atlas
+ *   (public/assets/atlas, frames "button-rect-idle" and so on). Changing
+ *   state only swaps which part of the atlas the sprite shows.
+ *
  * It extends Container, so it can be positioned and added like any other
  * display object. Its position is its centre.
  *
@@ -36,8 +58,9 @@ export class Button extends Container {
   /** Pixel radius of the round clickable area, for drawing it in demos */
   static readonly circleHitRadius = circleRadius + touchPadding;
 
-  private readonly background = new Graphics();
   private readonly text: Text;
+  /** Shows a state's look; set up by the skin in the constructor */
+  private readonly applySkin: (state: ButtonState) => void;
   private readonly pressHandlers: (() => void)[] = [];
   private readonly stateHandlers: ((state: ButtonState) => void)[] = [];
 
@@ -52,21 +75,21 @@ export class Button extends Container {
   private armed = false;
   private current: ButtonState = "idle";
 
-  constructor({ label, shape = "rect" }: ButtonOptions) {
+  constructor({ label, shape = "rect", skin = "drawn" }: ButtonOptions) {
     super();
 
-    // Drawn in white around (0, 0), so the position is the centre; the
-    // colour comes from tint, so a state change never redraws the shape
+    // Both skins draw around (0, 0), so the button's position is its centre
+    const background =
+      skin === "atlas"
+        ? this.createAtlasSkin(shape)
+        : this.createDrawnSkin(shape);
+    this.applySkin = background.apply;
+
     if (shape === "circle") {
-      this.background.circle(0, 0, circleRadius).fill("#ffffff");
-      // hitArea replaces "is the point on the drawing?" with "is it in this
-      // circle?", here a circle bigger than the drawing. Like everything in
+      // hitArea replaces "is the point on the picture?" with "is it in this
+      // circle?", here a circle bigger than the picture. Like everything in
       // a display object, it's in the button's own coordinates.
       this.hitArea = new Circle(0, 0, Button.circleHitRadius);
-    } else {
-      this.background
-        .roundRect(-width / 2, -height / 2, width, height, radius)
-        .fill("#ffffff");
     }
 
     this.text = new Text({
@@ -75,7 +98,7 @@ export class Button extends Container {
     });
     this.text.anchor.set(0.5);
 
-    this.addChild(this.background, this.text);
+    this.addChild(background.view, this.text);
     this.show();
 
     this.eventMode = "static";
@@ -184,11 +207,57 @@ export class Button extends Container {
     for (const handler of this.stateHandlers) handler(next);
   }
 
-  /** Applies the current state's look from the config */
+  /** Shows the current state's look and label colour */
   private show() {
-    const look = states[this.current];
-    this.background.tint = look.color;
-    this.text.style.fill = look.textColor;
-    this.scale.set(look.scale);
+    this.text.style.fill = textColors[this.current];
+    this.applySkin(this.current);
+  }
+
+  /** A white shape, tinted with the state's colour */
+  private createDrawnSkin(shape: "rect" | "circle") {
+    const view = new Graphics();
+    if (shape === "circle") {
+      view.circle(0, 0, circleRadius).fill("#ffffff");
+    } else {
+      view
+        .roundRect(-width / 2, -height / 2, width, height, radius)
+        .fill("#ffffff");
+    }
+
+    const apply = (state: ButtonState) => {
+      view.tint = drawn[state].color;
+      this.scale.set(drawn[state].scale);
+    };
+    return { view, apply };
+  }
+
+  /** A sprite that shows the state's frame from the UI atlas */
+  private createAtlasSkin(shape: "rect" | "circle") {
+    // The atlas is loaded at startup (assets.ts), so it's ready here. Its
+    // `textures` holds one Texture per frame name in the atlas JSON.
+    const atlas = Assets.get<Spritesheet>("ui-atlas");
+    const frame = (state: ButtonState) => {
+      const texture = atlas.textures[`button-${shape}-${state}`];
+      if (!texture) throw new Error(`No button-${shape}-${state} in the atlas`);
+      return texture;
+    };
+    const frames = {
+      idle: frame("idle"),
+      hover: frame("hover"),
+      pressed: frame("pressed"),
+      disabled: frame("disabled"),
+    };
+
+    const view = new Sprite();
+    // Anchor 0.5 puts the picture's centre at (0, 0)
+    view.anchor.set(0.5);
+
+    const apply = (state: ButtonState) => {
+      view.texture = frames[state];
+      // The face in the picture sits lower when pressed; the label follows
+      this.text.y = atlasLooks[state].textOffsetY;
+      this.scale.set(atlasLooks[state].scale);
+    };
+    return { view, apply };
   }
 }

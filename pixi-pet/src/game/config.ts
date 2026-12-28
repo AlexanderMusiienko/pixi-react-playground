@@ -193,21 +193,57 @@ export const GAME_CONFIG = {
   },
   /** The Button class in game/elements/stateButton.ts */
   stateButton: {
+    /** Size of the drawn rect button; the atlas one is its picture's size */
     width: 220,
     height: 64,
     radius: 16,
     fontSize: 22,
-    /** Radius of the round button's drawing, in pixels */
+    /**
+     * Radius of the round button, in pixels. The atlas picture is drawn by
+     * tools/make-atlas.py, which uses the same number.
+     */
     circleRadius: 44,
     /** How much bigger the round button's clickable circle is, in pixels */
     touchPadding: 24,
-    /** How the button looks in each state */
-    states: {
-      idle: { color: "#2b2d42", textColor: "#ffffff", scale: 1 },
-      hover: { color: "#4361ee", textColor: "#ffffff", scale: 1.05 },
-      pressed: { color: "#1d3bb3", textColor: "#dfe7f5", scale: 0.95 },
-      disabled: { color: "#5c6378", textColor: "#a0a6b5", scale: 1 },
+    /** Label colour of each state, for both skins */
+    textColors: {
+      idle: "#ffffff",
+      hover: "#ffffff",
+      pressed: "#dfe7f5",
+      disabled: "#a0a6b5",
     },
+    /** The "drawn" skin: one white shape, coloured with tint per state */
+    drawn: {
+      idle: { color: "#2b2d42", scale: 1 },
+      hover: { color: "#4361ee", scale: 1.05 },
+      pressed: { color: "#1d3bb3", scale: 0.95 },
+      disabled: { color: "#5c6378", scale: 1 },
+    },
+    /**
+     * The "atlas" skin: a picture per state from the UI atlas. textOffsetY
+     * keeps the label centred on the button's face, which sits higher or
+     * lower in each picture.
+     */
+    atlas: {
+      idle: { scale: 1, textOffsetY: -2 },
+      hover: { scale: 1.05, textOffsetY: -2 },
+      pressed: { scale: 0.97, textOffsetY: 2 },
+      disabled: { scale: 1, textOffsetY: 2 },
+    },
+  },
+  /** The "Spritesheets and AnimatedSprite" tab */
+  spritesheets: {
+    /** Space between the panels, in pixels */
+    gap: 24,
+    atlasPanel: { width: 420, height: 520 },
+    buttonPanel: { width: 300, height: 520 },
+    coinPanel: { width: 500, height: 520 },
+    /** Size the whole atlas is shown at, in pixels */
+    atlasPreviewWidth: 380,
+    coinScale: 2.5,
+    /** Frames per frame: 0.15 at 60 fps is 9 coin frames a second */
+    coinSpeed: 0.15,
+    textColor: "#ffffff",
   },
   startButton: {
     width: 180,

@@ -34,6 +34,10 @@ src/
   shared/               Types used by both the React side and the game side
     examples.ts         The menu: examples and groups (id + label)
   styles/               Page-wide CSS
+public/assets/          Files served as they are (images, fonts, sounds)
+  atlas/                ui-atlas.png + .json: icons, button states, coin frames
+tools/
+  make-atlas.py         Draws the atlas art and packs it (Python + Pillow)
 ```
 
 ## Rules of thumb

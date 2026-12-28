@@ -6,6 +6,7 @@ import { createHitAreaScene } from "@/game/scenes/hitAreaScene.ts";
 import { createMainScene } from "@/game/scenes/mainScene.ts";
 import { createSineWaveScene } from "@/game/scenes/sineWaveScene.ts";
 import { createSolarSystemScene } from "@/game/scenes/solarSystemScene.ts";
+import { createSpritesheetScene } from "@/game/scenes/spritesheetScene.ts";
 import { createTickerScene } from "@/game/scenes/tickerScene.ts";
 import { createUiBasicsScene } from "@/game/scenes/uiBasicsScene.ts";
 import type { ExampleId } from "@/shared/examples.ts";
@@ -31,4 +32,5 @@ export const SCENES: Record<ExampleId, SceneFactory> = {
   coins: createCoinRainScene,
   events: createEventSystemScene,
   hitarea: createHitAreaScene,
+  sprites: createSpritesheetScene,
 };
