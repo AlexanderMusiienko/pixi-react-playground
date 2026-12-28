@@ -4,6 +4,10 @@
  */
 export const assets = [
   { alias: "bunny", src: "assets/bunny.png" },
+  // A texture atlas: one PNG holding many pictures, plus a JSON file that
+  // says where each one is. Loading the JSON gives a Spritesheet; Assets
+  // fetches the PNG it names by itself. Made by tools/make-atlas.py.
+  { alias: "ui-atlas", src: "assets/atlas/ui-atlas.json" },
   // Fonts load like any other asset. `family` is the name to use in a text
   // style's fontFamily; `weights` says which fontWeight this file is. Each
   // weight is its own file, because a pixel font can't be made bold by

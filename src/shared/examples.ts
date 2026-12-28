@@ -58,6 +58,12 @@ export const MENU = [
         description:
           "Custom hit areas, and a button with idle, hover, pressed and disabled looks",
       },
+      {
+        id: "sprites",
+        label: "Spritesheets and AnimatedSprite",
+        description:
+          "One texture atlas for icons and buttons, and a spinning coin",
+      },
     ],
   },
 ] as const;
