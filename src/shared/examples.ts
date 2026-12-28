@@ -64,6 +64,12 @@ export const MENU = [
         description:
           "One texture atlas for icons and buttons, and a spinning coin",
       },
+      {
+        id: "layout",
+        label: "Adaptive Layout",
+        description:
+          "Fit any screen: scaling, edge-anchored HUD, portrait, safe area",
+      },
     ],
   },
 ] as const;

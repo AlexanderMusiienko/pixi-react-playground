@@ -245,6 +245,76 @@ export const GAME_CONFIG = {
     coinSpeed: 0.15,
     textColor: "#ffffff",
   },
+  /** The "Adaptive Layout" tab: a small slot screen that fits any screen */
+  adaptiveLayout: {
+    /**
+     * Draws the design area (and the safe area) as outlines, to check the
+     * layout while working on it. The tab's "Design area" switch starts
+     * from this value.
+     */
+    showDesignArea: true,
+    /**
+     * The size the game is designed at, one per orientation. Everything in
+     * the game world is placed in these coordinates; layout() then scales
+     * the whole world to fit the real screen.
+     */
+    design: {
+      landscape: { width: 1280, height: 720 },
+      portrait: { width: 720, height: 1280 },
+    },
+    /** Reels: columns x rows of icon cells */
+    columns: 5,
+    rows: 3,
+    /** Size of one reel cell, in design pixels */
+    cellSize: { landscape: 120, portrait: 132 },
+    /** Centre of the reels, in design pixels */
+    reelsCentre: {
+      landscape: { x: 640, y: 340 },
+      portrait: { x: 360, y: 560 },
+    },
+    /** Centre of the title, in design pixels */
+    titleCentre: { landscape: { x: 640, y: 90 }, portrait: { x: 360, y: 230 } },
+    /** Space between the HUD and the screen edge, in screen pixels */
+    hudMargin: 16,
+    /** The HUD follows the world's scale, but stays between these */
+    minUiScale: 0.6,
+    maxUiScale: 1.25,
+    /**
+     * Where each HUD item sits, per orientation: which screen edges it
+     * hangs on (h: left | center | right, v: top | center | bottom), plus
+     * an extra offset in HUD pixels. Nothing here is an absolute position,
+     * so the HUD follows any screen size.
+     */
+    hud: {
+      landscape: {
+        balance: { h: "left", v: "bottom", x: 0, y: 0 },
+        spin: { h: "right", v: "center", x: 0, y: 0 },
+        bet: { h: "center", v: "bottom", x: 0, y: 0 },
+      },
+      portrait: {
+        balance: { h: "center", v: "top", x: 0, y: 0 },
+        spin: { h: "center", v: "bottom", x: 0, y: -100 },
+        bet: { h: "center", v: "bottom", x: 0, y: 0 },
+      },
+    },
+    /**
+     * Insets the "Fake notch" switch pretends the screen has, in CSS
+     * pixels, roughly an iPhone 15's. Desktop browsers report 0 for the
+     * real safe area, so this is how to test it there.
+     */
+    fakeNotch: {
+      portrait: { top: 59, right: 0, bottom: 34, left: 0 },
+      landscape: { top: 0, right: 59, bottom: 21, left: 59 },
+    },
+    startBalance: 1000,
+    bets: [1, 2, 5, 10, 20, 50],
+    background: { top: "#2b1055", bottom: "#7597de" },
+    reelsColor: "#1b2233",
+    titleColor: "#ffd23f",
+    textColor: "#ffffff",
+    designAreaColor: "#21eaa7",
+    safeAreaColor: "#ff4d6d",
+  },
   startButton: {
     width: 180,
     height: 60,

@@ -1,5 +1,6 @@
 import type { Application, Container } from "pixi.js";
 
+import { createAdaptiveLayoutScene } from "@/game/scenes/adaptiveLayoutScene.ts";
 import { createCoinRainScene } from "@/game/scenes/coinRainScene.ts";
 import { createEventSystemScene } from "@/game/scenes/eventSystemScene.ts";
 import { createHitAreaScene } from "@/game/scenes/hitAreaScene.ts";
@@ -33,4 +34,5 @@ export const SCENES: Record<ExampleId, SceneFactory> = {
   events: createEventSystemScene,
   hitarea: createHitAreaScene,
   sprites: createSpritesheetScene,
+  layout: createAdaptiveLayoutScene,
 };
