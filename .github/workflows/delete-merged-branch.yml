@@ -1,0 +1,35 @@
+# Deletes a pull request's branch as soon as the pull request is merged, so
+# finished feature branches don't pile up on GitHub. A branch closed without
+# merging is kept, in case the work is picked up again.
+name: Delete merged branch
+
+on:
+  pull_request:
+    types: [closed]
+
+permissions:
+  # Deleting a branch is a write to the repository's contents
+  contents: write
+
+jobs:
+  delete-branch:
+    # Only merged pull requests, and only branches of this repository (a
+    # fork's branch belongs to someone else and can't be deleted from here)
+    if: >-
+      github.event.pull_request.merged == true &&
+      github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    steps:
+      - name: Delete ${{ github.event.pull_request.head.ref }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: ${{ github.event.pull_request.head.ref }}
+        # The default branch is never deleted, whatever was merged into what.
+        # A branch that is already gone (deleted by hand) is not an error.
+        run: |
+          if [ "$BRANCH" = "${{ github.event.repository.default_branch }}" ]; then
+            echo "Not deleting the default branch"
+            exit 0
+          fi
+          gh api -X DELETE "repos/${{ github.repository }}/git/refs/heads/$BRANCH" \
+            || echo "Branch $BRANCH was already deleted"
