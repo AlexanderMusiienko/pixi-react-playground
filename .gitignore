@@ -8,6 +8,11 @@ pnpm-debug.log*
 
 node_modules
 dist
+# Vitest's screenshots of failed browser tests
+.vitest
+# npm run coverage: the reports, and the totals of past runs for the trend
+coverage
+.coverage-history.json
 *.local
 
 # Editor directories and files

@@ -1,0 +1,725 @@
+<!doctype html>
+<!-- The page tools/coverage-chart.mjs fills in: it swaps the placeholder in
+     the data script below for the real numbers and saves coverage/chart.html -->
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Test coverage · Pixi PET</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --page: #f9f9f9;
+        --surface: #ffffff;
+        --ink: #191919;
+        --ink-2: #666666;
+        --grid: #e7e7e7;
+        --axis: #c2c2c2;
+        --ring: rgba(11, 11, 11, 0.1);
+        --line: #257de0;
+        --good: #0aac23;
+        --warning: #fbb315;
+        --critical: #dc3c3d;
+        --on-good: #ffffff;
+        --on-warning: #0b0b0b;
+        --on-critical: #ffffff;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root {
+          --page: #0b0b0b;
+          --surface: #191919;
+          --ink: #efefef;
+          --ink-2: #9c9c9c;
+          --grid: #303030;
+          --axis: #474747;
+          --ring: rgba(255, 255, 255, 0.1);
+          --line: #338ced;
+        }
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        padding: 32px 24px 64px;
+        background: var(--page);
+        color: var(--ink);
+        font:
+          14px/1.45 system-ui,
+          -apple-system,
+          "Segoe UI",
+          sans-serif;
+      }
+      main {
+        max-width: 1040px;
+        margin: 0 auto;
+      }
+      h1 {
+        margin: 0 0 4px;
+        font-size: 24px;
+      }
+      h2 {
+        margin: 0 0 4px;
+        font-size: 16px;
+      }
+      .sub,
+      .note {
+        color: var(--ink-2);
+        margin: 0;
+      }
+      a {
+        color: var(--line);
+      }
+      .card {
+        background: var(--surface);
+        border: 1px solid var(--ring);
+        border-radius: 12px;
+        padding: 20px;
+        margin-top: 16px;
+      }
+
+      /* Metric switch: one row of buttons above everything it controls */
+      .metrics {
+        display: inline-flex;
+        gap: 2px;
+        padding: 2px;
+        margin-top: 20px;
+        border-radius: 8px;
+        background: var(--grid);
+      }
+      .metrics button {
+        border: 0;
+        border-radius: 6px;
+        padding: 6px 14px;
+        font: inherit;
+        color: var(--ink-2);
+        background: transparent;
+        cursor: pointer;
+      }
+      .metrics button[aria-pressed="true"] {
+        color: var(--ink);
+        background: var(--surface);
+        box-shadow: 0 0 0 1px var(--ring);
+      }
+
+      /* Totals */
+      .tiles {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 12px;
+        margin-top: 16px;
+      }
+      .tile {
+        background: var(--surface);
+        border: 1px solid var(--ring);
+        border-radius: 12px;
+        padding: 16px;
+        text-align: left;
+        font: inherit;
+        color: inherit;
+        cursor: pointer;
+      }
+      .tile[aria-pressed="true"] {
+        box-shadow: 0 0 0 2px var(--line);
+      }
+      .tile .name {
+        color: var(--ink-2);
+      }
+      .tile .value {
+        font-size: 32px;
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+        margin: 2px 0;
+      }
+      .tile .count {
+        color: var(--ink-2);
+        font-variant-numeric: tabular-nums;
+      }
+
+      /* Status: always an icon + a word, never the colour alone */
+      .status {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        color: var(--ink);
+        white-space: nowrap;
+      }
+      .status i {
+        display: inline-grid;
+        place-items: center;
+        width: 16px;
+        height: 16px;
+        border-radius: 50%;
+        font-style: normal;
+        font-size: 10px;
+        font-weight: 700;
+      }
+      .status.good i {
+        background: var(--good);
+        color: var(--on-good);
+      }
+      .status.warning i {
+        background: var(--warning);
+        color: var(--on-warning);
+      }
+      .status.critical i {
+        background: var(--critical);
+        color: var(--on-critical);
+      }
+
+      /* Bars, one row per file */
+      .bars {
+        margin-top: 16px;
+        display: grid;
+        grid-template-columns: minmax(140px, 220px) 1fr 52px 76px;
+        column-gap: 12px;
+        align-items: center;
+      }
+      .bars .folder {
+        grid-column: 1 / -1;
+        margin: 14px 0 4px;
+        color: var(--ink-2);
+        font-weight: 600;
+      }
+      .bars .folder:first-child {
+        margin-top: 0;
+      }
+      .bars .row {
+        display: contents;
+      }
+      .bars .label {
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+        padding: 5px 0;
+      }
+      .track {
+        position: relative;
+        height: 22px;
+      }
+      .track .fill {
+        position: absolute;
+        left: 0;
+        top: 5px;
+        height: 12px;
+        border-radius: 0 4px 4px 0;
+      }
+      .track .fill.good {
+        background: var(--good);
+      }
+      .track .fill.warning {
+        background: var(--warning);
+      }
+      .track .fill.critical {
+        background: var(--critical);
+      }
+      /* The target lines at 50% and 80%, behind the bars */
+      .track .mark {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        border-left: 1px dashed var(--axis);
+      }
+      .track .base {
+        position: absolute;
+        left: 0;
+        top: 0;
+        bottom: 0;
+        border-left: 1px solid var(--axis);
+      }
+      .pct {
+        text-align: right;
+        font-variant-numeric: tabular-nums;
+      }
+      .bars .row:hover > *,
+      .bars .row:focus-within > * {
+        background: color-mix(in srgb, var(--grid) 50%, transparent);
+      }
+      .scale {
+        display: contents;
+        color: var(--ink-2);
+        font-size: 12px;
+      }
+      .scale .ticks {
+        position: relative;
+        height: 18px;
+      }
+      .scale .ticks span {
+        position: absolute;
+        transform: translateX(-50%);
+      }
+
+      /* Trend */
+      svg {
+        display: block;
+        width: 100%;
+        height: auto;
+        overflow: visible;
+      }
+      svg text {
+        fill: var(--ink-2);
+        font-size: 12px;
+      }
+
+      /* Tooltip, shared by the bars and the trend */
+      .tooltip {
+        position: fixed;
+        pointer-events: none;
+        background: var(--surface);
+        color: var(--ink);
+        border: 1px solid var(--ring);
+        border-radius: 8px;
+        padding: 8px 10px;
+        box-shadow: 0 4px 16px rgba(0, 0, 0, 0.15);
+        font-size: 13px;
+        min-width: 180px;
+        display: none;
+        z-index: 10;
+      }
+      .tooltip b {
+        display: block;
+        margin-bottom: 4px;
+      }
+      .tooltip table {
+        border-collapse: collapse;
+        width: 100%;
+      }
+      .tooltip td {
+        padding: 1px 0;
+      }
+      .tooltip td + td {
+        text-align: right;
+        padding-left: 12px;
+        font-variant-numeric: tabular-nums;
+      }
+
+      /* Table view */
+      details {
+        margin-top: 16px;
+      }
+      summary {
+        cursor: pointer;
+        color: var(--line);
+      }
+      .data {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 12px;
+        font-variant-numeric: tabular-nums;
+      }
+      .data th,
+      .data td {
+        padding: 6px 8px;
+        border-bottom: 1px solid var(--grid);
+        text-align: right;
+      }
+      .data th:first-child,
+      .data td:first-child {
+        text-align: left;
+      }
+      .data th {
+        color: var(--ink-2);
+        font-weight: 600;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Test coverage</h1>
+      <p class="sub" id="subtitle"></p>
+
+      <div class="metrics" role="group" aria-label="Metric" id="metrics"></div>
+      <div class="tiles" id="tiles"></div>
+
+      <section class="card">
+        <h2>By file</h2>
+        <p class="note">
+          Share of each file the tests ran. Dashed lines mark 50% and 80%.
+        </p>
+        <div class="bars" id="bars"></div>
+      </section>
+
+      <section class="card">
+        <h2>Trend</h2>
+        <p class="note" id="trend-note"></p>
+        <div id="trend"></div>
+      </section>
+
+      <details>
+        <summary>Show all numbers as a table</summary>
+        <table class="data" id="table"></table>
+      </details>
+    </main>
+    <div class="tooltip" id="tooltip" role="tooltip"></div>
+
+    <script>
+      const DATA = __COVERAGE_DATA__;
+    </script>
+    <script>
+      const METRICS = [
+        ["lines", "Lines"],
+        ["statements", "Statements"],
+        ["functions", "Functions"],
+        ["branches", "Branches"],
+      ];
+      // 80% and up is good, under 50% is low
+      const GOOD = 80;
+      const FAIR = 50;
+      const SVG = "http://www.w3.org/2000/svg";
+
+      let metric = "lines";
+
+      const pct = ({ covered, total }) =>
+        total === 0 ? 100 : (covered / total) * 100;
+      const format = (value) =>
+        `${value >= 99.95 || value === 0 ? value.toFixed(0) : value.toFixed(1)}%`;
+      const status = (value) =>
+        value >= GOOD
+          ? { key: "good", icon: "✓", word: "Good" }
+          : value >= FAIR
+            ? { key: "warning", icon: "!", word: "Fair" }
+            : { key: "critical", icon: "✕", word: "Low" };
+
+      // Builds an element; text always goes in as text, never as HTML
+      function el(tag, props = {}, ...children) {
+        const node = document.createElement(tag);
+        for (const [key, value] of Object.entries(props)) {
+          if (key === "class") node.className = value;
+          else if (key === "text") node.textContent = value;
+          else if (key.startsWith("on"))
+            node.addEventListener(key.slice(2), value);
+          else node.setAttribute(key, value);
+        }
+        node.append(...children);
+        return node;
+      }
+      function svg(tag, attrs = {}) {
+        const node = document.createElementNS(SVG, tag);
+        for (const [key, value] of Object.entries(attrs))
+          node.setAttribute(key, value);
+        return node;
+      }
+      function statusTag(value) {
+        const s = status(value);
+        return el(
+          "span",
+          { class: `status ${s.key}` },
+          el("i", { text: s.icon }),
+          s.word,
+        );
+      }
+
+      // ----- Tooltip -----
+      const tooltip = document.getElementById("tooltip");
+      function showTooltip(event, title, rows) {
+        tooltip.replaceChildren(
+          el("b", { text: title }),
+          el(
+            "table",
+            {},
+            ...rows.map(([name, value]) =>
+              el("tr", {}, el("td", { text: name }), el("td", { text: value })),
+            ),
+          ),
+        );
+        tooltip.style.display = "block";
+        const box = tooltip.getBoundingClientRect();
+        const x = Math.min(event.clientX + 14, innerWidth - box.width - 8);
+        const y = Math.min(event.clientY + 14, innerHeight - box.height - 8);
+        tooltip.style.left = `${x}px`;
+        tooltip.style.top = `${y}px`;
+      }
+      const hideTooltip = () => (tooltip.style.display = "none");
+      const metricRows = (entry) =>
+        METRICS.map(([key, name]) => [
+          name,
+          `${format(pct(entry[key]))}  (${entry[key].covered}/${entry[key].total})`,
+        ]);
+
+      // ----- Header -----
+      const last = DATA.history.at(-1);
+      document
+        .getElementById("subtitle")
+        .append(
+          `${DATA.files.length} files · ${new Date(last.date).toLocaleString()} · `,
+          el("a", { href: "index.html", text: "line-by-line report" }),
+        );
+
+      // ----- Metric switch and tiles -----
+      function renderControls() {
+        document.getElementById("metrics").replaceChildren(
+          ...METRICS.map(([key, name]) =>
+            el("button", {
+              type: "button",
+              "aria-pressed": String(key === metric),
+              text: name,
+              onclick: () => select(key),
+            }),
+          ),
+        );
+        document.getElementById("tiles").replaceChildren(
+          ...METRICS.map(([key, name]) => {
+            const value = pct(DATA.totals[key]);
+            return el(
+              "button",
+              {
+                type: "button",
+                class: "tile",
+                "aria-pressed": String(key === metric),
+                onclick: () => select(key),
+              },
+              el("div", { class: "name", text: name }),
+              el("div", { class: "value", text: format(value) }),
+              el(
+                "div",
+                { class: "count" },
+                `${DATA.totals[key].covered} of ${DATA.totals[key].total} · `,
+                statusTag(value),
+              ),
+            );
+          }),
+        );
+      }
+
+      // ----- Bars by file -----
+      function renderBars() {
+        const bars = document.getElementById("bars");
+        const children = [];
+        let folder = null;
+        for (const file of DATA.files) {
+          if (file.folder !== folder) {
+            folder = file.folder;
+            children.push(el("div", { class: "folder", text: `${folder}/` }));
+          }
+          const value = pct(file[metric]);
+          const s = status(value);
+          const track = el(
+            "div",
+            { class: "track" },
+            el("span", { class: "mark", style: `left:${FAIR}%` }),
+            el("span", { class: "mark", style: `left:${GOOD}%` }),
+            el("span", { class: "base" }),
+            el("span", {
+              class: `fill ${s.key}`,
+              // A sliver, so 0% still shows where the bar starts
+              style: `width:max(2px, ${value}%)`,
+            }),
+          );
+          const row = el(
+            "div",
+            {
+              class: "row",
+              onmousemove: (event) =>
+                showTooltip(event, file.path, metricRows(file)),
+              onmouseleave: hideTooltip,
+            },
+            el("div", { class: "label", title: file.path, text: file.file }),
+            track,
+            el("div", { class: "pct", text: format(value) }),
+            statusTag(value),
+          );
+          children.push(row);
+        }
+        // The 0-100 scale under the bars
+        children.push(
+          el(
+            "div",
+            { class: "scale" },
+            el("span"),
+            el(
+              "div",
+              { class: "ticks" },
+              ...[0, FAIR, GOOD, 100].map((tick) =>
+                el("span", { style: `left:${tick}%`, text: `${tick}%` }),
+              ),
+            ),
+            el("span"),
+            el("span"),
+          ),
+        );
+        bars.replaceChildren(...children);
+      }
+
+      // ----- Trend -----
+      function renderTrend() {
+        const runs = DATA.history;
+        const note = document.getElementById("trend-note");
+        const holder = document.getElementById("trend");
+        const name = METRICS.find(([key]) => key === metric)[1];
+        if (runs.length < 2) {
+          note.textContent = `${name} across runs. Run npm run coverage again to see a trend.`;
+          holder.replaceChildren();
+          return;
+        }
+        note.textContent = `${name} across the last ${runs.length} runs.`;
+
+        const width = 960;
+        const height = 240;
+        const pad = { top: 12, right: 16, bottom: 28, left: 40 };
+        const plotW = width - pad.left - pad.right;
+        const plotH = height - pad.top - pad.bottom;
+        const x = (i) => pad.left + (i / (runs.length - 1)) * plotW;
+        const y = (value) => pad.top + plotH - (value / 100) * plotH;
+        const values = runs.map((run) => pct(run[metric]));
+
+        const chart = svg("svg", {
+          viewBox: `0 0 ${width} ${height}`,
+          role: "img",
+          "aria-label": `${name} coverage trend, from ${format(values[0])} to ${format(values.at(-1))}`,
+        });
+
+        for (const tick of [0, FAIR, GOOD, 100]) {
+          chart.append(
+            svg("line", {
+              x1: pad.left,
+              x2: width - pad.right,
+              y1: y(tick),
+              y2: y(tick),
+              stroke: tick === 0 ? "var(--axis)" : "var(--grid)",
+              "stroke-width": 1,
+            }),
+          );
+          const label = svg("text", {
+            x: pad.left - 8,
+            y: y(tick) + 4,
+            "text-anchor": "end",
+          });
+          label.textContent = `${tick}%`;
+          chart.append(label);
+        }
+        const dateLabel = (i, anchor) => {
+          const label = svg("text", {
+            x: x(i),
+            y: height - 6,
+            "text-anchor": anchor,
+          });
+          label.textContent = new Date(runs[i].date).toLocaleDateString();
+          chart.append(label);
+        };
+        dateLabel(0, "start");
+        dateLabel(runs.length - 1, "end");
+
+        chart.append(
+          svg("path", {
+            d: values.map((v, i) => `${i ? "L" : "M"}${x(i)},${y(v)}`).join(""),
+            fill: "none",
+            stroke: "var(--line)",
+            "stroke-width": 2,
+            "stroke-linejoin": "round",
+          }),
+        );
+        // The latest run gets a dot and its value
+        const lastX = x(runs.length - 1);
+        const lastY = y(values.at(-1));
+        chart.append(
+          svg("circle", {
+            cx: lastX,
+            cy: lastY,
+            r: 4,
+            fill: "var(--line)",
+            stroke: "var(--surface)",
+            "stroke-width": 2,
+          }),
+        );
+
+        // Crosshair: follows the pointer and snaps to the nearest run
+        const cross = svg("line", {
+          y1: pad.top,
+          y2: pad.top + plotH,
+          stroke: "var(--axis)",
+          visibility: "hidden",
+        });
+        const dot = svg("circle", {
+          r: 4,
+          fill: "var(--line)",
+          stroke: "var(--surface)",
+          "stroke-width": 2,
+          visibility: "hidden",
+        });
+        const hit = svg("rect", {
+          x: pad.left,
+          y: pad.top,
+          width: plotW,
+          height: plotH,
+          fill: "transparent",
+        });
+        hit.addEventListener("mousemove", (event) => {
+          const box = chart.getBoundingClientRect();
+          const local = ((event.clientX - box.left) / box.width) * width;
+          const i = Math.round(
+            ((local - pad.left) / plotW) * (runs.length - 1),
+          );
+          const run = Math.max(0, Math.min(runs.length - 1, i));
+          cross.setAttribute("x1", x(run));
+          cross.setAttribute("x2", x(run));
+          dot.setAttribute("cx", x(run));
+          dot.setAttribute("cy", y(values[run]));
+          cross.setAttribute("visibility", "visible");
+          dot.setAttribute("visibility", "visible");
+          showTooltip(
+            event,
+            new Date(runs[run].date).toLocaleString(),
+            metricRows(runs[run]),
+          );
+        });
+        hit.addEventListener("mouseleave", () => {
+          cross.setAttribute("visibility", "hidden");
+          dot.setAttribute("visibility", "hidden");
+          hideTooltip();
+        });
+        chart.append(cross, dot, hit);
+        holder.replaceChildren(chart);
+      }
+
+      // ----- Table view -----
+      function renderTable() {
+        document
+          .getElementById("table")
+          .replaceChildren(
+            el(
+              "thead",
+              {},
+              el(
+                "tr",
+                {},
+                el("th", { text: "File" }),
+                ...METRICS.map(([, name]) => el("th", { text: name })),
+              ),
+            ),
+            el(
+              "tbody",
+              {},
+              ...DATA.files.map((file) =>
+                el(
+                  "tr",
+                  {},
+                  el("td", { text: file.path }),
+                  ...METRICS.map(([key]) =>
+                    el("td", { text: format(pct(file[key])) }),
+                  ),
+                ),
+              ),
+              el(
+                "tr",
+                {},
+                el("td", { text: "All files" }),
+                ...METRICS.map(([key]) =>
+                  el("td", { text: format(pct(DATA.totals[key])) }),
+                ),
+              ),
+            ),
+          );
+      }
+
+      function select(key) {
+        metric = key;
+        renderControls();
+        renderBars();
+        renderTrend();
+      }
+
+      select(metric);
+      renderTable();
+    </script>
+  </body>
+</html>

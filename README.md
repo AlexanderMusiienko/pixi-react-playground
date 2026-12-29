@@ -6,7 +6,12 @@ A pet project for learning PixiJS v8, with a React UI around the game.
 npm install
 npm run dev      # dev server with hot reload
 npm run build    # lint, type check and production build
+npm test         # all tests, once (npm run test:watch to re-run on save)
+npm run coverage # tests + coverage charts in coverage/chart.html
 ```
+
+The browser tests need Chromium for Playwright, once per machine:
+`npx playwright install chromium`.
 
 ## Folder structure
 
@@ -34,10 +39,12 @@ src/
   shared/               Types used by both the React side and the game side
     examples.ts         The menu: examples and groups (id + label)
   styles/               Page-wide CSS
+  test/                 Helpers for tests (a real Pixi app, pointer events)
 public/assets/          Files served as they are (images, fonts, sounds)
   atlas/                ui-atlas.png + .json: icons, button states, coin frames
 tools/
   make-atlas.py         Draws the atlas art and packs it (Python + Pillow)
+  coverage-chart.*      Turns the coverage numbers into coverage/chart.html
 ```
 
 ## Rules of thumb
@@ -56,3 +63,24 @@ tools/
 - **Magic numbers** go in `game/config.ts`, not in the middle of the code.
 - **New asset?** Put the file in `public/assets/` and add its alias to
   `game/assets.ts`.
+
+## Tests
+
+Vitest runs two kinds of tests, set up as two projects in `vite.config.ts`:
+
+- **Unit tests**, `*.test.ts` next to the code they test: plain functions
+  (layout maths, the menu), run in Node in milliseconds.
+  `npm run test:unit`.
+- **Integration tests**, `*.browser.test.ts`: real Pixi in a real headless
+  Chromium, so WebGL, text and pointer events behave like in the game.
+  `npm run test:browser`.
+  - `game/scenes.browser.test.ts` opens every tab, draws a few frames,
+    resizes, destroys the scene and checks that no listener was left on
+    the ticker or the renderer. A new tab is tested by it automatically.
+  - `game/elements/stateButton.browser.test.ts` clicks the Button with real
+    pointer events: quick presses, release outside, disable mid-press,
+    the circle's bigger hit area.
+
+Keep logic you want to unit test in small functions that take what they
+need as arguments (like `chooseGridColumns` in `game/layout.ts`), so a test
+can call them without a canvas.
