@@ -11,7 +11,10 @@ type DevtoolsWindow = Window & {
 
 /** Lets the PixiJS DevTools browser extension inspect `app` */
 export function connectDevtools(app: Application) {
-  initDevtools({ app });
+  // The extension may be missing or refuse; the game runs fine without it
+  initDevtools({ app }).catch((error: unknown) =>
+    console.warn("PixiJS DevTools could not connect:", error),
+  );
 }
 
 /**

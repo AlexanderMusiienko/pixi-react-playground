@@ -6,6 +6,8 @@ A pet project for learning PixiJS v8, with a React UI around the game.
 npm install
 npm run dev      # dev server with hot reload
 npm run build    # lint, type check and production build
+npm run lint     # oxlint with type information; warnings fail it too
+npm run lint:fix # fixes what oxlint can fix by itself
 npm test         # all tests, once (npm run test:watch to re-run on save)
 npm run coverage # tests + coverage charts in coverage/chart.html
 ```

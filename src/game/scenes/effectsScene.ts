@@ -117,7 +117,8 @@ class FpsMeter {
     this.value = this.value ? this.value * 0.95 + now * 0.05 : now;
   }
 
-  toString() {
+  /** The average as text, or a dash before the first frame */
+  text() {
     return this.value ? this.value.toFixed(0) : "–";
   }
 }
@@ -265,14 +266,14 @@ function createSpotlightDemo(atlas: Spritesheet, light: Texture): Demo {
   const softHole = iconSprite(light, radius * 4);
   const holes = [hardHole, softHole];
 
-  const useHole = (soft: boolean) => {
+  const cutHole = (soft: boolean) => {
     const hole = soft ? softHole : hardHole;
     cover.setMask({ mask: hole, inverse: true });
     // Only the hole in use is a mask; the other one would be drawn
     hardHole.visible = !soft;
     softHole.visible = soft;
   };
-  useHole(false);
+  cutHole(false);
 
   // The cover keeps the mask from spilling out of the area: outside its
   // rectangle there is nothing to cut
@@ -285,7 +286,7 @@ function createSpotlightDemo(atlas: Spritesheet, light: Texture): Demo {
     value: false,
     onChange: (on) => {
       playSound("sfx-press");
-      useHole(on);
+      cutHole(on);
     },
   });
   softToggle.position.set(MIDDLE, CONTROLS_Y);
@@ -432,7 +433,7 @@ function createModalDemo(atlas: Spritesheet): Demo {
     sinceText += ticker.deltaMS;
     if (sinceText > 300) {
       sinceText = 0;
-      info.text = `FPS without blur: ${withoutBlur} · with blur: ${withBlur}`;
+      info.text = `FPS without blur: ${withoutBlur.text()} · with blur: ${withBlur.text()}`;
     }
   };
 
@@ -483,7 +484,7 @@ function createGlowDemo(atlas: Spritesheet, light: Texture): Demo {
       symbol.scale.set(60 / symbol.texture.width);
       symbol.position.set(AREA.x + (i + 0.5) * step, symbolY);
     }
-    const winner = symbols[Math.floor(Math.random() * count)] as Sprite;
+    const winner = symbols[Math.floor(Math.random() * count)];
     glow.position.copyFrom(winner.position);
   };
   spin();
@@ -628,7 +629,7 @@ function createDisabledDemo(atlas: Spritesheet): Demo {
     sinceText += ticker.deltaMS;
     if (sinceText > 300) {
       sinceText = 0;
-      info.text = `${config.stressCount} icons: ${mode} · ${fps} FPS`;
+      info.text = `${config.stressCount} icons: ${mode} · ${fps.text()} FPS`;
     }
   };
 

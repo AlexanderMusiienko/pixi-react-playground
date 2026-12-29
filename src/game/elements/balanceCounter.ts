@@ -8,10 +8,11 @@ const { start, winInterval, maxWin, rollDuration, textColor, captionColor } =
   GAME_CONFIG.uiBasics.balance;
 
 /** 1234.5 → "$1,234.50" */
-const formatMoney = new Intl.NumberFormat("en-US", {
+const money = new Intl.NumberFormat("en-US", {
   style: "currency",
   currency: "USD",
-}).format;
+});
+const formatMoney = (value: number) => money.format(value);
 
 /**
  * A balance that wins a random amount every few seconds and rolls up to it,

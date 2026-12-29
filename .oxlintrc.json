@@ -1,16 +1,58 @@
 {
   "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["typescript", "unicorn", "oxc", "import"],
+  // Rule sets ("plugins") to load. typescript, unicorn and oxc are on by
+  // default; the others cover what this project uses: ES imports, React,
+  // accessibility of the HTML UI, Vitest tests and promises.
+  "plugins": [
+    "typescript",
+    "unicorn",
+    "oxc",
+    "import",
+    "react",
+    "jsx-a11y",
+    "vitest",
+    "promise"
+  ],
   "env": {
     "browser": true,
     "es2024": true
   },
+  // Whole groups of rules at once:
+  // - correctness: code that is almost certainly wrong
+  // - suspicious: code that is probably wrong, or confusing
+  // - perf: code that does needless work
+  // `npm run lint` fails on warnings too, so both levels must be fixed.
   "categories": {
-    "correctness": "error"
+    "correctness": "error",
+    "suspicious": "warn",
+    "perf": "warn"
   },
   "rules": {
     "import/no-duplicates": "error",
-    "typescript/consistent-type-imports": "error"
+    "typescript/consistent-type-imports": "error",
+    // The two rules of hooks: call hooks only at the top level of a
+    // component, and list everything an effect uses in its dependencies
+    "react/rules-of-hooks": "error",
+    "react/exhaustive-deps": "warn",
+
+    // Off, each for a reason:
+    // React 17+ compiles JSX without `React` in scope
+    "react/react-in-jsx-scope": "off",
+    // Mistakes Pixi's Graphics.fill(colour) for Array.prototype.fill
+    "unicorn/no-array-fill-with-reference-type": "off",
+    // CSS files and @pixi/3d are imported for their side effects on purpose
+    "import/no-unassigned-import": "off",
+    // gsap exports the same object as default and as `gsap`
+    "import/no-named-as-default": "off",
+    // Small helpers inside a scene keep each demo readable in one place
+    "unicorn/consistent-function-scoping": "off",
+    // Pixi hands out broad types (Container, unknown) that code narrows
+    "typescript/no-unsafe-type-assertion": "off",
+    // Spreading inside map() only matters in hot loops, which these aren't
+    "oxc/no-map-spread": "off",
+    // Globals set by browser extensions are named __LIKE_THIS__
+    "eslint/no-underscore-dangle": "off",
+    "promise/always-return": "off"
   },
-  "ignorePatterns": ["dist"]
+  "ignorePatterns": ["dist", "coverage"]
 }
