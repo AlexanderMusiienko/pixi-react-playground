@@ -1,0 +1,76 @@
+# Runs the checks and every test on each pull request (and on main after a
+# merge), so a PR shows a green tick or a red cross before you merge it.
+name: Tests
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+# A new push to the same PR cancels the run that's still going for the old one
+concurrency:
+  group: tests-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          # Vite 8 needs Node 20.19+ or 22.12+
+          node-version: 22
+          # Keeps npm's download cache between runs, keyed on package-lock.json
+          cache: npm
+
+      # Exactly the versions in package-lock.json
+      - run: npm ci
+
+      # The browser tests run in Chromium. --with-deps also installs the
+      # Linux libraries it needs on the CI machine.
+      - run: npx playwright install --with-deps chromium
+
+      - name: Lint, type check and build
+        run: npm run build
+
+      - name: Format check
+        run: npx oxfmt --check
+
+      - name: Tests with coverage
+        run: npm run coverage
+
+      # The totals as a table on the run's summary page
+      - name: Coverage summary
+        if: always() && hashFiles('coverage/coverage-summary.json') != ''
+        run: |
+          node -e '
+            const { total } = require("./coverage/coverage-summary.json");
+            const rows = ["lines", "statements", "functions", "branches"].map(
+              (m) => `| ${m} | ${total[m].pct}% | ${total[m].covered} / ${total[m].total} |`,
+            );
+            console.log(["### Coverage", "| | % | covered |", "|---|---|---|", ...rows].join("\n"));
+          ' >> "$GITHUB_STEP_SUMMARY"
+
+      # Download from the run's page: open chart.html or index.html
+      - name: Upload coverage report
+        if: always() && hashFiles('coverage/index.html') != ''
+        uses: actions/upload-artifact@v7
+        with:
+          name: coverage
+          path: coverage/
+          retention-days: 14
+
+      # Screenshots of failed browser tests, to see what went wrong
+      - name: Upload failure screenshots
+        if: failure() && hashFiles('.vitest/**') != ''
+        uses: actions/upload-artifact@v7
+        with:
+          name: failed-test-screenshots
+          path: .vitest/
+          retention-days: 7
