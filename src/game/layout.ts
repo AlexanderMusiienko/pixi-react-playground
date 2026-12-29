@@ -127,11 +127,48 @@ export function followPanelLayout(
   });
 }
 
+/** The size of one cell of a grid, and the space between cells */
+type GridCell = { width: number; height: number; gap: number };
+
+/** The area a grid of `count` cells takes up with this many `columns` */
+export function gridBox(count: number, columns: number, cell: GridCell): Box {
+  const rows = Math.ceil(count / columns);
+  return {
+    x: 0,
+    y: 0,
+    width: columns * cell.width + (columns - 1) * cell.gap,
+    height: rows * cell.height + (rows - 1) * cell.gap,
+  };
+}
+
 /**
- * Lays same-sized `panels` out in a grid, trying every column count (all in
- * one row, down to one column) and keeping the one that lets them be drawn
- * biggest, then fits them to the screen. Runs again on every resize, until
- * `scene` is destroyed.
+ * How many columns let a grid of `count` cells be drawn biggest on a screen
+ * of `width` x `height`: tries every count, from all in one row down to a
+ * single column. On a tie the fewer columns win.
+ */
+export function chooseGridColumns(
+  count: number,
+  cell: GridCell,
+  width: number,
+  height: number,
+): number {
+  const fit = (box: Box) => Math.min(width / box.width, height / box.height);
+
+  let columns = 1;
+  for (let candidate = 2; candidate <= count; candidate++) {
+    if (
+      fit(gridBox(count, candidate, cell)) > fit(gridBox(count, columns, cell))
+    ) {
+      columns = candidate;
+    }
+  }
+  return columns;
+}
+
+/**
+ * Lays same-sized `panels` out in a grid with as many columns as let them
+ * be drawn biggest (see chooseGridColumns), then fits them to the screen.
+ * Runs again on every resize, until `scene` is destroyed.
  *
  * Use it instead of followPanelLayout when there are too many panels for a
  * single row or column to read well.
@@ -143,39 +180,29 @@ export function followGridLayout(
   gap: number,
 ) {
   // Every cell is as big as the biggest panel
-  const cellWidth = Math.max(...panels.map((panel) => panel.panelWidth));
-  const cellHeight = Math.max(...panels.map((panel) => panel.panelHeight));
-
-  const gridFor = (columns: number): Box => {
-    const rows = Math.ceil(panels.length / columns);
-    return {
-      x: 0,
-      y: 0,
-      width: columns * cellWidth + (columns - 1) * gap,
-      height: rows * cellHeight + (rows - 1) * gap,
-    };
+  const cell = {
+    width: Math.max(...panels.map((panel) => panel.panelWidth)),
+    height: Math.max(...panels.map((panel) => panel.panelHeight)),
+    gap,
   };
 
   followScreenSize(app, scene, (width, height) => {
-    const fit = (box: Box) => Math.min(width / box.width, height / box.height);
-
-    let columns = 1;
-    for (let count = 2; count <= panels.length; count++) {
-      if (fit(gridFor(count)) > fit(gridFor(columns))) columns = count;
-    }
+    const columns = chooseGridColumns(panels.length, cell, width, height);
 
     panels.forEach((panel, i) => {
       const column = i % columns;
       const row = Math.floor(i / columns);
       // A last row that isn't full is centred under the rows above it
       const inRow = Math.min(columns, panels.length - row * columns);
-      const shift = ((columns - inRow) * (cellWidth + gap)) / 2;
+      const shift = ((columns - inRow) * (cell.width + gap)) / 2;
       panel.position.set(
-        shift + column * (cellWidth + gap) + (cellWidth - panel.panelWidth) / 2,
-        row * (cellHeight + gap) + (cellHeight - panel.panelHeight) / 2,
+        shift +
+          column * (cell.width + gap) +
+          (cell.width - panel.panelWidth) / 2,
+        row * (cell.height + gap) + (cell.height - panel.panelHeight) / 2,
       );
     });
 
-    fitBoxToScreen(scene, gridFor(columns), width, height);
+    fitBoxToScreen(scene, gridBox(panels.length, columns, cell), width, height);
   });
 }
