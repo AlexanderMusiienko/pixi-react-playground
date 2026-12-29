@@ -126,3 +126,56 @@ export function followPanelLayout(
     fitBoxToScreen(scene, box, width, height);
   });
 }
+
+/**
+ * Lays same-sized `panels` out in a grid, trying every column count (all in
+ * one row, down to one column) and keeping the one that lets them be drawn
+ * biggest, then fits them to the screen. Runs again on every resize, until
+ * `scene` is destroyed.
+ *
+ * Use it instead of followPanelLayout when there are too many panels for a
+ * single row or column to read well.
+ */
+export function followGridLayout(
+  app: Application,
+  scene: Container,
+  panels: Panel[],
+  gap: number,
+) {
+  // Every cell is as big as the biggest panel
+  const cellWidth = Math.max(...panels.map((panel) => panel.panelWidth));
+  const cellHeight = Math.max(...panels.map((panel) => panel.panelHeight));
+
+  const gridFor = (columns: number): Box => {
+    const rows = Math.ceil(panels.length / columns);
+    return {
+      x: 0,
+      y: 0,
+      width: columns * cellWidth + (columns - 1) * gap,
+      height: rows * cellHeight + (rows - 1) * gap,
+    };
+  };
+
+  followScreenSize(app, scene, (width, height) => {
+    const fit = (box: Box) => Math.min(width / box.width, height / box.height);
+
+    let columns = 1;
+    for (let count = 2; count <= panels.length; count++) {
+      if (fit(gridFor(count)) > fit(gridFor(columns))) columns = count;
+    }
+
+    panels.forEach((panel, i) => {
+      const column = i % columns;
+      const row = Math.floor(i / columns);
+      // A last row that isn't full is centred under the rows above it
+      const inRow = Math.min(columns, panels.length - row * columns);
+      const shift = ((columns - inRow) * (cellWidth + gap)) / 2;
+      panel.position.set(
+        shift + column * (cellWidth + gap) + (cellWidth - panel.panelWidth) / 2,
+        row * (cellHeight + gap) + (cellHeight - panel.panelHeight) / 2,
+      );
+    });
+
+    fitBoxToScreen(scene, gridFor(columns), width, height);
+  });
+}

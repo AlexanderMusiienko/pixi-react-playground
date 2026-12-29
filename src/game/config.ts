@@ -315,6 +315,35 @@ export const GAME_CONFIG = {
     designAreaColor: "#21eaa7",
     safeAreaColor: "#ff4d6d",
   },
+  /** The "Masks, filters, blend modes" tab: five small demos */
+  masksFilters: {
+    /** Space between the panels, in pixels */
+    gap: 24,
+    /** Every panel's size; panels wrap into as many columns as fit best */
+    panel: { width: 440, height: 390 },
+    /** The masked window from the task: 400 x 200 */
+    window: { width: 400, height: 200 },
+    /** The picture moving behind the window, bigger than the window */
+    windowContent: { width: 760, height: 380 },
+    /** Radius of the spotlight's hole, in pixels */
+    spotlightRadius: 60,
+    /** How dark the spotlight's cover is (0 = clear, 1 = black) */
+    spotlightDarkness: 0.85,
+    /** BlurFilter settings for the modal's background */
+    blur: { strength: 8, quality: 4 },
+    /** How many icons bounce behind the modal */
+    bouncers: 40,
+    /** Symbols in the "win glow" row */
+    glowSymbols: 5,
+    glowColor: "#ffd23f",
+    /** How many icons the "disabled button" stress test greys out */
+    stressCount: 300,
+    /** tint multiplies every colour: this grey keeps 40% of each */
+    disabledTint: "#666666",
+    areaColor: "#0e1220",
+    textColor: "#ffffff",
+    windowColors: { top: "#ff9a8b", bottom: "#6a82fb" },
+  },
   startButton: {
     width: 180,
     height: 60,

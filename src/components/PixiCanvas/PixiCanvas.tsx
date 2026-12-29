@@ -35,10 +35,6 @@ export function PixiCanvas({ example, onBuild }: PixiCanvasProps) {
 
   // Start the game once, when the component mounts
   useEffect(() => {
-    console.log('hostRef =>', hostRef);
-    console.log('exampleRef =>', exampleRef);
-    console.log('gameRef =>', gameRef);
-
     const host = hostRef.current!;
     let unmounted = false;
 

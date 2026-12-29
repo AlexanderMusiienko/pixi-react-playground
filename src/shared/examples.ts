@@ -70,6 +70,12 @@ export const MENU = [
         description:
           "Fit any screen: scaling, edge-anchored HUD, portrait, safe area",
       },
+      {
+        id: "effects",
+        label: "Masks, filters, blend modes",
+        description:
+          "A masked window, a spotlight, a blurred modal, a glow and greyed-out buttons",
+      },
     ],
   },
 ] as const;
