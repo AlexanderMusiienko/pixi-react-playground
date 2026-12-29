@@ -50,7 +50,7 @@ const ICONS = [
 ] as const;
 
 const randomItem = <T>(items: readonly T[]): T =>
-  items[Math.floor(Math.random() * items.length)] as T;
+  items[Math.floor(Math.random() * items.length)];
 
 const clamp = (value: number, min: number, max: number) =>
   Math.min(max, Math.max(min, value));

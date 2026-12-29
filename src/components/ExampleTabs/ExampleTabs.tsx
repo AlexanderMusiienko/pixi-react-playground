@@ -26,7 +26,7 @@ export function ExampleTabs({ active, onSelect }: ExampleTabsProps) {
     <>
       {/* role="tablist" / role="tab" / aria-selected tell screen readers
           these rows of buttons work as tabs */}
-      <nav className="example-tabs" role="tablist" aria-label="Sections">
+      <div className="example-tabs" role="tablist" aria-label="Sections">
         {MENU.map(({ id, label }) => (
           <button
             key={id}
@@ -39,10 +39,10 @@ export function ExampleTabs({ active, onSelect }: ExampleTabsProps) {
             {label}
           </button>
         ))}
-      </nav>
+      </div>
 
       {openGroup && "children" in openGroup && (
-        <nav
+        <div
           className="example-tabs example-tabs--sub"
           role="tablist"
           aria-label={openGroup.label}
@@ -59,7 +59,7 @@ export function ExampleTabs({ active, onSelect }: ExampleTabsProps) {
               {label}
             </button>
           ))}
-        </nav>
+        </div>
       )}
     </>
   );

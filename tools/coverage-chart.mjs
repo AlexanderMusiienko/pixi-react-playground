@@ -51,7 +51,7 @@ const files = Object.entries(summary)
   })
   .filter((file) => file.statements.total > 0)
   // By folder first, so each folder's files sit together under one heading
-  .sort(
+  .toSorted(
     (a, b) => a.folder.localeCompare(b.folder) || a.file.localeCompare(b.file),
   );
 

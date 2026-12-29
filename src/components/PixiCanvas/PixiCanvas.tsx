@@ -38,8 +38,8 @@ export function PixiCanvas({ example, onBuild }: PixiCanvasProps) {
     const host = hostRef.current!;
     let unmounted = false;
 
-    startGame(host, { onBuild: (count) => onBuildRef.current(count) }).then(
-      (game) => {
+    startGame(host, { onBuild: (count) => onBuildRef.current(count) })
+      .then((game) => {
         // React can unmount before Pixi finishes starting (for example when
         // you edit this file and Vite hot-reloads it). If so, stop right away.
         if (unmounted) {
@@ -49,8 +49,12 @@ export function PixiCanvas({ example, onBuild }: PixiCanvasProps) {
         gameRef.current = game;
         // The tab can change while Pixi starts, so read the latest one
         game.showExample(exampleRef.current);
-      },
-    );
+      })
+      // Without this, a failed start (no WebGL, an asset that won't load)
+      // would vanish silently
+      .catch((error: unknown) =>
+        console.error("The game failed to start:", error),
+      );
 
     // The cleanup runs when the component unmounts
     return () => {
