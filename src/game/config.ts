@@ -414,6 +414,19 @@ export const GAME_CONFIG = {
       rim: { top: "#fff3b0", bottom: "#c4860f", shine: "#ffffff" },
       glow: "#ffcf4a",
     },
+    /**
+     * The settings button's soft 3D ("neumorphic") look
+     * (game/slot/gearSkin.ts). Neumorphism makes a button look pressed out
+     * of the surface it sits on, so `surface` is close to the background's
+     * top colour, with a darker shadow one way and a lighter one the other.
+     */
+    gearLook: {
+      surface: { light: "#2c406d", dark: "#111a33" },
+      shadow: "#03060e",
+      highlight: "#4d6aad",
+      gear: { light: "#f2f5ff", dark: "#9aa6c8" },
+      hoverGear: { light: "#fff3b0", dark: "#e0a526" },
+    },
     smallButtonScale: 0.62,
     /** Coin frames per frame for the spinning icon (0.25 = 15 a second) */
     coinSpeed: 0.25,
