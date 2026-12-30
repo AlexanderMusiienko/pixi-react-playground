@@ -32,10 +32,23 @@ function loadSound() {
 window.addEventListener("pointerdown", loadSound, { once: true });
 window.addEventListener("keydown", loadSound, { once: true });
 
+let enabled = true;
+
+/** Turns every sound on or off, for a "Sound" setting */
+export function setSoundEnabled(value: boolean) {
+  enabled = value;
+}
+
+/** Whether sounds play (see setSoundEnabled) */
+export function isSoundEnabled() {
+  return enabled;
+}
+
 /**
- * Plays a sound from assets.ts. Going through this one function means a
- * mute button or volume setting can later be added in one place.
+ * Plays a sound from assets.ts. Going through this one function means the
+ * on/off setting above works everywhere at once.
  */
 export function playSound(alias: SoundAlias) {
+  if (!enabled) return;
   void loadSound().then((sound) => sound.play(alias));
 }

@@ -7,6 +7,7 @@ import { createEventSystemScene } from "@/game/scenes/eventSystemScene.ts";
 import { createHitAreaScene } from "@/game/scenes/hitAreaScene.ts";
 import { createMainScene } from "@/game/scenes/mainScene.ts";
 import { createSineWaveScene } from "@/game/scenes/sineWaveScene.ts";
+import { createSlotControlPanelScene } from "@/game/scenes/slotControlPanelScene.ts";
 import { createSolarSystemScene } from "@/game/scenes/solarSystemScene.ts";
 import { createSpritesheetScene } from "@/game/scenes/spritesheetScene.ts";
 import { createTickerScene } from "@/game/scenes/tickerScene.ts";
@@ -37,4 +38,5 @@ export const SCENES: Record<ExampleId, SceneFactory> = {
   sprites: createSpritesheetScene,
   layout: createAdaptiveLayoutScene,
   effects: createEffectsScene,
+  slotpanel: createSlotControlPanelScene,
 };

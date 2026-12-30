@@ -61,6 +61,9 @@ export default defineConfig({
               launchOptions: { args: ["--enable-unsafe-swiftshader"] },
             }),
             instances: [{ browser: "chromium" }],
+            // The page the tests run in. Big enough for a 1280 x 720
+            // canvas, so layouts see the whole canvas as on screen.
+            viewport: { width: 1280, height: 800 },
           },
         },
       },

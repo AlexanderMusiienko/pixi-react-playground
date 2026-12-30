@@ -36,6 +36,7 @@ src/
     assets.ts           Files to preload, with their aliases
     scenes/             Full screens (main scene, later: menu, slot reels, ...)
     elements/           Reusable display objects (button, grid, cube, ...)
+    slot/               The Slot Control Panel's parts: rules, reels, HUD, modal
   services/             Side effects behind a small API (sound, platform
                         hooks, PixiJS DevTools)
   shared/               Types used by both the React side and the game side

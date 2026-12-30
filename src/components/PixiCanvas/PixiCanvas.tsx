@@ -61,8 +61,6 @@ export function PixiCanvas({ example, onBuild }: PixiCanvasProps) {
       unmounted = true;
       gameRef.current?.destroy();
       gameRef.current = null;
-
-      console.log("destroy =>", true);
     };
   }, []);
 

@@ -78,6 +78,18 @@ export const MENU = [
       },
     ],
   },
+  {
+    id: "projects",
+    label: "Mini-projects",
+    children: [
+      {
+        id: "slotpanel",
+        label: "Slot Control Panel",
+        description:
+          "Masked reels, a HUD with bet and spin, and a blurred settings modal",
+      },
+    ],
+  },
 ] as const;
 
 type MenuEntry = (typeof MENU)[number];
