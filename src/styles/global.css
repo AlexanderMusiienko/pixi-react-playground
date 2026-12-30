@@ -2,17 +2,19 @@
 
 /* The same font files the game loads (see game/assets.ts), for the HTML UI.
    Vite rewrites these /assets/... URLs to match `base` in vite.config.ts. */
+/* Fredoka's Medium cut stands in as the normal weight: it reads better on
+   dark backgrounds than the thinner Regular */
 @font-face {
-  font-family: "Pixelify Sans";
+  font-family: "Fredoka";
   font-weight: 400;
-  src: url("/assets/fonts/PixelifySans-Regular.ttf") format("truetype");
+  src: url("/assets/fonts/Fredoka-Medium.woff2") format("woff2");
   font-display: swap;
 }
 
 @font-face {
-  font-family: "Pixelify Sans";
+  font-family: "Fredoka";
   font-weight: 700;
-  src: url("/assets/fonts/PixelifySans-Bold.ttf") format("truetype");
+  src: url("/assets/fonts/Fredoka-Bold.woff2") format("woff2");
   font-display: swap;
 }
 
@@ -21,7 +23,7 @@ body {
   padding: 0;
   color: rgba(255, 255, 255, 0.87);
   background-color: #000000;
-  font-family: "Pixelify Sans", system-ui, sans-serif;
+  font-family: "Fredoka", system-ui, sans-serif;
 }
 
 /* React renders into #app; it fills the window so the canvas can too */

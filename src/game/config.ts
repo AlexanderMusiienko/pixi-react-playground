@@ -5,11 +5,12 @@
 export const GAME_CONFIG = {
   background: "#7c95be",
   /**
-   * Font for every Pixi text, loaded in assets.ts (Pixelify Sans, SIL Open
-   * Font License, see public/assets/fonts/OFL.txt). The fallback is used if
-   * a text is drawn before the font has loaded.
+   * Font for every Pixi text, loaded in assets.ts (Fredoka: rounded and
+   * friendly, easy to read even small. SIL Open Font License, see
+   * public/assets/fonts/OFL.txt). The fallback is used if a text is drawn
+   * before the font has loaded.
    */
-  fontFamily: "Pixelify Sans, sans-serif",
+  fontFamily: "Fredoka, sans-serif",
   /** Empty space kept around the content when it is fitted to the screen */
   margin: 40,
   /** Width and height of the 3D cube view, in pixels */
