@@ -91,6 +91,7 @@ export function createSlotControlPanelScene(app: Application) {
     config.world.width / 2,
     reels.view.y + REELS_SIZE.height / 2,
   );
+  banner.label = "win-banner";
   banner.visible = false;
   // Kept for the tweens: after destroy, banner.scale is no longer there
   const bannerScale = banner.scale;

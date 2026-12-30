@@ -105,6 +105,7 @@ class Reel {
  */
 export function createReels(atlas: Spritesheet) {
   const view = new Container();
+  view.label = "reels";
 
   const texture = (name: SymbolName): Texture => {
     const found = atlas.textures[name];

@@ -1,6 +1,6 @@
-import { AnimatedSprite, Container, Text } from "pixi.js";
+import { AnimatedSprite, Container, Graphics, Text } from "pixi.js";
 import type { Application } from "pixi.js";
-import { afterEach, beforeAll, describe, expect, it } from "vitest";
+import { afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 
 import { GAME_CONFIG } from "@/game/config.ts";
 import { Button } from "@/game/elements/stateButton.ts";
@@ -96,6 +96,47 @@ describe("Slot Control Panel", () => {
     pointer(app, "pointerup", 20, 20);
     await expect.poll(() => modal.visible).toBe(false);
     expect(scene.children[0]?.filters).toHaveLength(0);
+  });
+
+  it("lets the Spin glow breathe only while a spin is possible", async () => {
+    await start();
+    const glow = find("spin-glow", Graphics);
+    expect(glow.visible).toBe(true);
+    // gsap moves the alpha between full and dim while it's ready
+    await expect.poll(() => glow.alpha).toBeLessThan(0.9);
+
+    click(find("spin-button", Button));
+    expect(glow.visible).toBe(false);
+
+    await expect.poll(() => glow.visible, { timeout: 5000 }).toBe(true);
+  });
+
+  it("shows a win over the reels, then hides it", async () => {
+    // Math.random always 0: every reel lands on the same symbol, so the
+    // middle row is five of a kind
+    const random = vi.spyOn(Math, "random").mockReturnValue(0);
+    await start();
+    const banner = find("win-banner", Container);
+    const winText = find("win-text", Text);
+    const { startBalance, startBet, pays } = GAME_CONFIG.slotPanel;
+    const win = startBet * (pays[5] ?? 0);
+    expect(banner.visible).toBe(false);
+
+    click(find("spin-button", Button));
+    await expect.poll(() => banner.visible, { timeout: 5000 }).toBe(true);
+    random.mockRestore();
+    expect(winText.text).toBe(`WIN ${win}!`);
+    expect(find("balance-text", Text).text).toBe(
+      `Balance: ${startBalance - startBet + win}`,
+    );
+
+    // It sits over the reels, not under the HUD at the bottom
+    const reelsBox = find("reels", Container).getBounds();
+    const { x, y } = banner.getGlobalPosition();
+    expect(reelsBox.containsPoint(x, y)).toBe(true);
+
+    // Fades away by itself after a couple of seconds
+    await expect.poll(() => banner.visible, { timeout: 4000 }).toBe(false);
   });
 
   it("removes its keyboard listener when destroyed", async () => {

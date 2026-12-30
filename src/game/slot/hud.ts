@@ -115,6 +115,7 @@ export function createHud(atlas: Spritesheet, handlers: HudHandlers) {
     textureSpace: "local",
   });
   const glow = new Graphics().circle(0, 0, 64).fill(glowGradient);
+  glow.label = "spin-glow";
   glow.eventMode = "none";
   spin.addChildAt(glow, 0);
   const breathe = gsap.to(glow, {
