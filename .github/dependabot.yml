@@ -1,0 +1,57 @@
+# Dependabot opens pull requests that update our dependencies. Each PR runs
+# the Tests workflow and CodeQL like any other, so the ruleset only lets it
+# merge when everything is green.
+# Docs: https://docs.github.com/code-security/dependabot/working-with-dependabot/dependabot-options-reference
+version: 2
+
+updates:
+  # ----- npm packages (package.json + package-lock.json) -----
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "09:00"
+      timezone: Europe/Kyiv
+    # Wait a few days after a release before suggesting it: most broken or
+    # malicious releases are found and pulled within that time
+    cooldown:
+      default-days: 3
+      semver-major-days: 7
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: "[deps]:"
+    # Packages that only work at matching versions are updated in one PR,
+    # so no PR ever has half a family on a new version
+    groups:
+      pixi:
+        patterns: ["pixi.js", "@pixi/*"]
+      react:
+        patterns: ["react", "react-dom", "@types/react", "@types/react-dom"]
+      vite:
+        patterns: ["vite", "@vitejs/*"]
+      # Vitest's browser mode drives this exact Playwright, so they move together
+      testing:
+        patterns: ["vitest", "@vitest/*", "playwright"]
+      oxc:
+        patterns: ["oxlint", "oxlint-tsgolint", "oxfmt"]
+      # Everything else: small, safe updates in one PR a week. Major
+      # versions stay in their own PRs, as they may need code changes.
+      minor-and-patch:
+        update-types: ["minor", "patch"]
+
+  # ----- The actions our workflows use (actions/checkout etc.) -----
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+      day: monday
+      time: "09:00"
+      timezone: Europe/Kyiv
+    cooldown:
+      default-days: 3
+    commit-message:
+      prefix: "[CI]:"
+    groups:
+      actions:
+        patterns: ["*"]
