@@ -6,6 +6,7 @@ import { GAME_CONFIG } from "@/game/config.ts";
 import { Button } from "@/game/elements/stateButton.ts";
 import { followScreenSize } from "@/game/layout.ts";
 import type { Area } from "@/game/layout.ts";
+import { createGearSkin } from "@/game/slot/gearSkin.ts";
 import { createHud } from "@/game/slot/hud.ts";
 import type { Orientation } from "@/game/slot/hud.ts";
 import { REELS_SIZE, createReels } from "@/game/slot/reels.ts";
@@ -22,15 +23,6 @@ const config = GAME_CONFIG.slotPanel;
 
 const clamp = (value: number, min: number, max: number) =>
   Math.min(max, Math.max(min, value));
-
-/** A gear, drawn: an 8-pointed star with a hole in the middle */
-function createGearIcon() {
-  return new Graphics()
-    .star(0, 0, 8, 26, 19)
-    .fill("#ffffff")
-    .circle(0, 0, 8)
-    .cut();
-}
 
 /**
  * "Slot Control Panel": the first mini-project. It puts the earlier tabs
@@ -176,13 +168,11 @@ export function createSlotControlPanelScene(app: Application) {
   const settingsButton = new Button({
     label: "",
     shape: "circle",
-    skin: "atlas",
+    skin: createGearSkin(),
   });
   settingsButton.label = "settings-button";
   const settings = new Container();
-  const gear = createGearIcon();
-  gear.eventMode = "none";
-  settings.addChild(settingsButton, gear);
+  settings.addChild(settingsButton);
 
   game.addChild(background, world, hud.view, settings);
 
