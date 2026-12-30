@@ -11,7 +11,8 @@ import type { Application, Spritesheet, Texture } from "pixi.js";
 import { GAME_CONFIG } from "@/game/config.ts";
 import { Button } from "@/game/elements/stateButton.ts";
 import { createToggle } from "@/game/elements/toggle.ts";
-import { followScreenSize } from "@/game/layout.ts";
+import { anchorTo, followScreenSize } from "@/game/layout.ts";
+import type { Area } from "@/game/layout.ts";
 import { insetsOn, readSafeArea } from "@/services/safeArea.ts";
 import type { Insets } from "@/services/safeArea.ts";
 import { playSound } from "@/services/sound.ts";
@@ -19,17 +20,6 @@ import { playSound } from "@/services/sound.ts";
 const config = GAME_CONFIG.adaptiveLayout;
 
 type Orientation = "landscape" | "portrait";
-
-/** Where a HUD item hangs: which edges, plus an offset (see config.hud) */
-type Anchor = {
-  h: "left" | "center" | "right";
-  v: "top" | "center" | "bottom";
-  x: number;
-  y: number;
-};
-
-/** A rectangle on screen, in screen pixels */
-type Area = { x: number; y: number; width: number; height: number };
 
 const textStyle = {
   fontFamily: GAME_CONFIG.fontFamily,
@@ -54,44 +44,6 @@ const randomItem = <T>(items: readonly T[]): T =>
 
 const clamp = (value: number, min: number, max: number) =>
   Math.min(max, Math.max(min, value));
-
-/**
- * Places `item` inside `area`, hung on the edges `anchor` names. The item's
- * position must be its centre (all HUD items here are built that way).
- *
- * This is "edge-based anchoring": instead of "x = 1100", the item is "16 px
- * from the right edge". When the screen changes size, the edges move and the
- * item moves with them.
- */
-function anchorTo(
-  item: Container,
-  area: Area,
-  anchor: Anchor,
-  margin: number,
-  uiScale: number,
-) {
-  // Half the item's size on screen, so its edge (not its centre) lands
-  // `margin` away from the area's edge
-  const bounds = item.getLocalBounds();
-  const halfWidth = (bounds.width * uiScale) / 2;
-  const halfHeight = (bounds.height * uiScale) / 2;
-
-  const x =
-    anchor.h === "left"
-      ? area.x + margin + halfWidth
-      : anchor.h === "right"
-        ? area.x + area.width - margin - halfWidth
-        : area.x + area.width / 2;
-  const y =
-    anchor.v === "top"
-      ? area.y + margin + halfHeight
-      : anchor.v === "bottom"
-        ? area.y + area.height - margin - halfHeight
-        : area.y + area.height / 2;
-
-  item.scale.set(uiScale);
-  item.position.set(x + anchor.x * uiScale, y + anchor.y * uiScale);
-}
 
 /** A rounded label with a dark background: the balance display */
 function createBalance() {

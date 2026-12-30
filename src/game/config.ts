@@ -344,6 +344,89 @@ export const GAME_CONFIG = {
     textColor: "#ffffff",
     windowColors: { top: "#ff9a8b", bottom: "#6a82fb" },
   },
+  /** The "Slot Control Panel" mini-project */
+  slotPanel: {
+    startBalance: 1000,
+    /** The bets the − and + buttons step through, and the one to start on */
+    bets: [1, 2, 5, 10, 20, 50, 100],
+    startBet: 10,
+    /**
+     * Pays for the middle row: this many equal symbols from the left win
+     * the bet times this much
+     */
+    pays: { 3: 5, 4: 20, 5: 100 },
+    reels: {
+      columns: 5,
+      rows: 3,
+      /** One symbol's square, in design pixels */
+      cell: 120,
+      /** Space between two reels */
+      gap: 10,
+      /** Padding of the dark frame around the reels */
+      padding: 16,
+      /** Symbol size inside its cell */
+      symbolSize: 92,
+      /**
+       * How far each reel travels per spin, in symbols, and for how long.
+       * Each next reel goes a bit further and longer, so they stop one by
+       * one from left to right.
+       */
+      normal: { symbols: 10, extraPerReel: 3, duration: 1.1, extraTime: 0.25 },
+      fast: { symbols: 5, extraPerReel: 1, duration: 0.45, extraTime: 0.08 },
+    },
+    /**
+     * The world (title + reels) is laid out in these design pixels, then
+     * scaled to fit the space above the HUD
+     */
+    world: { width: 760, height: 500 },
+    /** Height of the bottom HUD panel, in design pixels, per orientation */
+    hudHeight: { landscape: 130, portrait: 250 },
+    /** The HUD scales with the screen, but stays readable on phones */
+    minUiScale: 0.55,
+    maxUiScale: 1.2,
+    /** Screen widths the HUD is designed for (uiScale 1) */
+    designWidth: { landscape: 1280, portrait: 720 },
+    margin: 20,
+    /** Where each HUD item hangs inside the HUD panel (see anchorTo) */
+    hud: {
+      landscape: {
+        balance: { h: "left", v: "center", x: 0, y: 0 },
+        spin: { h: "center", v: "center", x: 0, y: -24 },
+        bet: { h: "right", v: "center", x: 0, y: 0 },
+      },
+      portrait: {
+        balance: { h: "left", v: "bottom", x: 0, y: 0 },
+        spin: { h: "center", v: "top", x: 0, y: -40 },
+        bet: { h: "right", v: "bottom", x: 0, y: 0 },
+      },
+    },
+    /** The Spin button is drawn the atlas circle's size, then scaled up */
+    spinScale: 1.3,
+    /** The Spin button's own look (game/slot/spinSkin.ts) */
+    spinLook: {
+      faces: {
+        idle: { top: "#ff9b45", bottom: "#e8243c" },
+        hover: { top: "#ffb366", bottom: "#ff3d55" },
+        pressed: { top: "#e0702f", bottom: "#b81a30" },
+        disabled: { top: "#a3a9b6", bottom: "#5c6378" },
+      },
+      rim: { top: "#fff3b0", bottom: "#c4860f", shine: "#ffffff" },
+      glow: "#ffcf4a",
+    },
+    smallButtonScale: 0.62,
+    /** Coin frames per frame for the spinning icon (0.25 = 15 a second) */
+    coinSpeed: 0.25,
+    blur: { strength: 10, quality: 4 },
+    /** How long the settings modal takes to fade in and out, in seconds */
+    modalFade: 0.2,
+    background: { top: "#14213d", bottom: "#4a2c6e" },
+    panelColor: "#0d1321",
+    frameColor: "#1b2233",
+    cellColor: "#26304a",
+    titleColor: "#ffd23f",
+    textColor: "#ffffff",
+    winColor: "#21eaa7",
+  },
   startButton: {
     width: 180,
     height: 60,

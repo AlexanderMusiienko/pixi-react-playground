@@ -1,8 +1,10 @@
+import { Graphics, Text } from "pixi.js";
 import type { Application } from "pixi.js";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 
 import { GAME_CONFIG } from "@/game/config.ts";
 import { Button } from "@/game/elements/stateButton.ts";
+import type { ButtonState, CustomSkin } from "@/game/elements/stateButton.ts";
 import { createTestApp, pointer } from "@/test/pixiApp.ts";
 
 let app: Application;
@@ -124,5 +126,50 @@ describe("Button with a circle hit area", () => {
     down(outside);
     up(outside);
     expect(presses).toBe(0);
+  });
+});
+
+describe("Button with a custom skin", () => {
+  // A stand-in skin that records every state it's asked to show, so the
+  // test checks what Button does with a skin, not how one looks
+  let shown: ButtonState[];
+
+  beforeEach(() => {
+    app.stage.removeChildren().forEach((child) => child.destroy());
+    shown = [];
+    const skin: CustomSkin = {
+      view: new Graphics().circle(0, 0, 40).fill("#ffffff"),
+      apply: (state) => {
+        shown.push(state);
+        return { scale: state === "hover" ? 1.5 : 1, labelY: 7 };
+      },
+    };
+    presses = 0;
+    button = new Button({ label: "Go", shape: "circle", skin });
+    button.onPress(() => presses++);
+    button.position.set(at.x, at.y);
+    app.stage.addChild(button);
+    app.render();
+    move(away);
+  });
+
+  it("shows each state through the skin", () => {
+    // Drawn idle as soon as it's made
+    expect(shown).toEqual(["idle"]);
+    move(at);
+    down(at);
+    up(at);
+    button.setEnabled(false);
+    expect(shown).toEqual(["idle", "hover", "pressed", "hover", "disabled"]);
+    expect(presses).toBe(1);
+  });
+
+  it("takes its size and label place from the skin", () => {
+    const label = button.children.find((child) => child instanceof Text);
+    expect(label?.y).toBe(7);
+    move(at);
+    expect(button.scale.x).toBe(1.5);
+    move(away);
+    expect(button.scale.x).toBe(1);
   });
 });

@@ -18,6 +18,17 @@ const {
 /** The four looks a button can have */
 export type ButtonState = keyof typeof textColors;
 
+/**
+ * A look of your own for a Button (see the `skin` option): a display object
+ * drawn around (0, 0), and a function that shows a state on it. `apply`
+ * returns how big the whole button should be in that state and where its
+ * label sits, like the built-in skins decide.
+ */
+export type CustomSkin = {
+  view: Container;
+  apply: (state: ButtonState) => { scale: number; labelY: number };
+};
+
 type ButtonOptions = {
   label: string;
   /**
@@ -29,8 +40,11 @@ type ButtonOptions = {
   /**
    * "drawn": a Graphics shape drawn once in white and coloured with tint.
    * "atlas": a picture per state from the UI atlas.
+   * Or a CustomSkin, for a one-off look like the slot's Spin button.
    */
-  skin?: "drawn" | "atlas";
+  skin?: "drawn" | "atlas" | CustomSkin;
+  /** Label size; the default suits the built-in skins */
+  fontSize?: number;
 };
 
 /**
@@ -75,14 +89,21 @@ export class Button extends Container {
   private armed = false;
   private current: ButtonState = "idle";
 
-  constructor({ label, shape = "rect", skin = "drawn" }: ButtonOptions) {
+  constructor({
+    label,
+    shape = "rect",
+    skin = "drawn",
+    fontSize: labelSize = fontSize,
+  }: ButtonOptions) {
     super();
 
-    // Both skins draw around (0, 0), so the button's position is its centre
+    // Every skin draws around (0, 0), so the button's position is its centre
     const background =
       skin === "atlas"
         ? this.createAtlasSkin(shape)
-        : this.createDrawnSkin(shape);
+        : skin === "drawn"
+          ? this.createDrawnSkin(shape)
+          : this.useCustomSkin(skin);
     this.applySkin = background.apply;
 
     if (shape === "circle") {
@@ -94,7 +115,11 @@ export class Button extends Container {
 
     this.text = new Text({
       text: label,
-      style: { fontFamily: GAME_CONFIG.fontFamily, fontSize, fill: "#ffffff" },
+      style: {
+        fontFamily: GAME_CONFIG.fontFamily,
+        fontSize: labelSize,
+        fill: "#ffffff",
+      },
     });
     this.text.anchor.set(0.5);
 
@@ -229,6 +254,16 @@ export class Button extends Container {
       this.scale.set(drawn[state].scale);
     };
     return { view, apply };
+  }
+
+  /** A skin made outside the class: it says the scale and label place */
+  private useCustomSkin(skin: CustomSkin) {
+    const apply = (state: ButtonState) => {
+      const look = skin.apply(state);
+      this.scale.set(look.scale);
+      this.text.y = look.labelY;
+    };
+    return { view: skin.view, apply };
   }
 
   /** A sprite that shows the state's frame from the UI atlas */

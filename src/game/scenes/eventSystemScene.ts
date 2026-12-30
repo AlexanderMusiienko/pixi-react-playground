@@ -267,18 +267,12 @@ function createBubblingDemo() {
     // than the point itself.
     const target = event.target.label;
     const current = event.currentTarget.label;
-    console.log(`[${current}] pointertap`, {
-      target,
-      currentTarget: current,
-      global: { x: event.global.x, y: event.global.y },
-    });
     lines.push(`currentTarget ${current} · target ${target}`);
 
     if (stopAtMiddle && event.currentTarget === middle) {
       // Listeners on this box still run, but the event goes no further up:
       // outer (and the stage) never get it
       event.stopPropagation();
-      console.log("[middle] stopPropagation(): outer won't get this click");
       lines.push("middle: stopPropagation()", "(outer never gets this click)");
     }
 
