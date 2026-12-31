@@ -5,11 +5,12 @@
 export const GAME_CONFIG = {
   background: "#7c95be",
   /**
-   * Font for every Pixi text, loaded in assets.ts (Pixelify Sans, SIL Open
-   * Font License, see public/assets/fonts/OFL.txt). The fallback is used if
-   * a text is drawn before the font has loaded.
+   * Font for every Pixi text, loaded in assets.ts (Fredoka: rounded and
+   * friendly, easy to read even small. SIL Open Font License, see
+   * public/assets/fonts/OFL.txt). The fallback is used if a text is drawn
+   * before the font has loaded.
    */
-  fontFamily: "Pixelify Sans, sans-serif",
+  fontFamily: "Fredoka, sans-serif",
   /** Empty space kept around the content when it is fitted to the screen */
   margin: 40,
   /** Width and height of the 3D cube view, in pixels */
@@ -412,6 +413,19 @@ export const GAME_CONFIG = {
       },
       rim: { top: "#fff3b0", bottom: "#c4860f", shine: "#ffffff" },
       glow: "#ffcf4a",
+    },
+    /**
+     * The settings button's soft 3D ("neumorphic") look
+     * (game/slot/gearSkin.ts). Neumorphism makes a button look pressed out
+     * of the surface it sits on, so `surface` is close to the background's
+     * top colour, with a darker shadow one way and a lighter one the other.
+     */
+    gearLook: {
+      surface: { light: "#2c406d", dark: "#111a33" },
+      shadow: "#03060e",
+      highlight: "#4d6aad",
+      gear: { light: "#f2f5ff", dark: "#9aa6c8" },
+      hoverGear: { light: "#fff3b0", dark: "#e0a526" },
     },
     smallButtonScale: 0.62,
     /** Coin frames per frame for the spinning icon (0.25 = 15 a second) */

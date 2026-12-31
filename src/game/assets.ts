@@ -10,17 +10,19 @@ export const assets = [
   { alias: "ui-atlas", src: "assets/atlas/ui-atlas.json" },
   // Fonts load like any other asset. `family` is the name to use in a text
   // style's fontFamily; `weights` says which fontWeight this file is. Each
-  // weight is its own file, because a pixel font can't be made bold by
-  // smearing the pixels: the bold letters are drawn separately.
+  // weight is its own file: real bold letters are drawn by the type
+  // designer, while a browser "faking" bold just smears the regular ones.
+  // woff2 is a compressed font format, about half the size of a .ttf.
+  // Fredoka's Medium cut is the normal weight here (see global.css).
   {
-    alias: "font-pixelify",
-    src: "assets/fonts/PixelifySans-Regular.ttf",
-    data: { family: "Pixelify Sans", weights: ["normal"] },
+    alias: "font-fredoka",
+    src: "assets/fonts/Fredoka-Medium.woff2",
+    data: { family: "Fredoka", weights: ["normal"] },
   },
   {
-    alias: "font-pixelify-bold",
-    src: "assets/fonts/PixelifySans-Bold.ttf",
-    data: { family: "Pixelify Sans", weights: ["bold"] },
+    alias: "font-fredoka-bold",
+    src: "assets/fonts/Fredoka-Bold.woff2",
+    data: { family: "Fredoka", weights: ["bold"] },
   },
 ] as const;
 
